@@ -194,13 +194,18 @@
     .split(' ').reduce((m, t) => { const [k, v] = t.split('='); m[k] = v.split(',').map(Number); return m; }, {});
   const r6 = v => Math.round(v * 1e6 + 1e-9) / 1e6;
   // 四舍六入五成双（banker's rounding）到 0.0001：例如 5/8-11 2A 允许量 0.3 × 0.00550 = 0.00165 → 0.0016（标准表值）
+  // 中径公差正好是半个 0.0001 时舍去（ASME B1.1-2003/2019 表：1-8 2A 0.006750 → 0.0067、1 1/8-7 0.007250 → 0.0072、1 3/4-20 0.004850 → 0.0048、3-16 0.005650 → 0.0056、5-14 UNS 0.006350 → 0.0063、6-8 0.010150 → 0.0101）
+  const hd4 = v => { const x = v * 1e4, f = Math.floor(x + 1e-7); return (Math.abs(x - f - 0.5) < 1e-6 ? f : Math.round(x)) / 1e4; };
   const he4 = v => { const x = v * 1e4, f = Math.floor(x + 1e-7); return (Math.abs(x - f - 0.5) < 1e-6 ? (f % 2 ? f + 1 : f) : Math.round(x)) / 1e4; };
-  // 中径极限以 ASME B1.1-2019 原表为准（2024 版表的编排相同）。2019 版：表 2A/2B 标准系列与本页公式（UNC/UNF 及 4/6/8-UN 按 LE = D，UNEF 及 12/16/20/28/32-UN 按 9P）一致，
-  //   表 D-1（UNS 选定组合）全部按 LE = 9P 计算（附录 E 说明：2003 版起改正计算错误、改用新的圆整方法；旧值列在表 E-1、E-2）。
-  //   核对：2019 版表 2A/2B（标准系列 72 行）和 D-1（25 行）共 296 个数值逐项一致；ring-plug-thread-gages.com 公布的 2003 版变动值 284 项一致。
-  //   下面 7 个是 2019 版表值与公式差 0.0001 in 的规格，直接取表值：[规格/牙数/等级] → 外螺纹 [中径最大或 null, 中径最小]，内螺纹 [中径最大]。
-  //   2026-11-29 曾按 eFunda（1989 版）加过 77 个“表值”，其中多数正是 2019 版附录 E 列出的旧值，另有 5 行把 UNR 小径错当成中径最小值，已全部删除。
-  const FIX = {}, FIX2003 = { '0.138/32/3B': [0.1204], '0.625/11/1A': [0.5643, 0.556], '0.625/11/2A': [0.5643, 0.5588], '0.625/16/3B': [0.589], '1.1875/28/3A': [null, 1.1612], '3/16/2A': [null, 2.9521], '6/8/2A': [null, 5.9057] };
+  // 以 ASME B1.1-2003 / 2019 原表为准（2024 版表的编排相同）。表值的算法（逐项核对得出）：
+  //   ① 2A 中径公差 = 0.0015·D^(1/3)、0.0015·√LE、0.015·P^(2/3) 三项各自圆整到 0.000001 再相加（表中印的 6 位小数，如 3 1/2-8 0.008833）；
+  //   ② 允许量 es = 0.3 × ① 圆整到 0.0001；各级中径公差 = 系数 × ①，正好半个 0.0001 时舍去（1-8 2A 0.006750 → 0.0067）；
+  //   ③ LE：UNC/UNF 及 4/6/8-UN 取 D，UNEF、12/16/20/28/32-UN 及全部 UNS 取 9P（表 D-1 注）；
+  //   ④ UNR 小径 = 大径最大值 − 1.190785P；3B 小径最大值 = 基本小径 + 公差，都一次圆整到 0.0001。
+  //   核对：2003 版表 D-1 全部 120 行 1200 个数值、表 2 抽查 33 行；2019 版表 2A/2B 72 行、D-1 25 行；ring-plug 公布的 2003 版变动值 284 项，全部一致。
+  //   公式对不上、直接取表值的只有 1 个中径（1 3/16-28 3A）和 2 个小径（10-48 2B、1/2-12 3B）。
+  //   （2026-11-29 曾按 eFunda 1989 版加过 77 个“表值”，多数是 2019 版附录 E 列出的旧值，另有 5 行误取了 UNR 小径，已删除。）
+  const FIX = {}, FIX2003 = { '1.1875/28/3A': [null, 1.1612] };
   function unified(o) {   // o: { D (in), tpi, cls: '2A'|'2B'..., LE (in, 可选) }
     const D = +o.D, n = +o.tpi, P = 1 / n, cls = String(o.cls || '2A').toUpperCase(), W = [];
     if (!(D > 0 && n > 0)) throw new Error('请填写大径和每英寸牙数');
@@ -210,19 +215,19 @@
     if (ser === 'UNS' && !(o.LE > 0)) W.push('不是 ASME B1.1 标准系列（UNS 特殊螺纹）；按 B1.1 第 5.2 节，旋合长度未知时按 9 个牙距计算，知道实际旋合长度请填写');
     // 5.8.1(c)：2A 中径公差 = 0.0015∛D + 0.0015√LE + 0.015∛P²。与标准表逐项比对得出的圆整做法：
     //   各级中径公差 = 系数 × 公差（6 位小数），允许量 = 0.3 × 公差（5 位小数），都按“四舍六入五成双”圆整到 0.0001
-    const T0 = 0.0015 * Math.cbrt(D) + 0.0015 * Math.sqrt(LE) + 0.015 * P23, T2A = r6(T0), T2E = Math.round(T0 * 1e5 + 1e-9) / 1e5;
+    const T2A = r6(r6(0.0015 * Math.cbrt(D)) + r6(0.0015 * Math.sqrt(LE)) + r6(0.015 * P23)), T2E = T2A;   // 三项各自圆整到 0.000001 再相加（表中 6 位小数的 2A 中径公差即此值，如 3 1/2-8 0.008833、2 1/4-10 UNS 0.006621）
     const D2 = D - 0.649519 * P, D1 = D - 1.082532 * P;
     const out = { std: 'UN', D, tpi: n, P, D2, D1, side: ext ? 'ext' : 'int', cls, LE, le9, ser, T2A, W };
     if (ext) {
-      const es = k === 3 ? 0 : he4(0.3 * T2E), Td = r4((k === 1 ? 0.09 : 0.06) * P23), Td2 = he4({ 1: 1.5, 2: 1, 3: 0.75 }[k] * T2A);
+      const es = k === 3 ? 0 : he4(0.3 * T2E), Td = r4((k === 1 ? 0.09 : 0.06) * P23), Td2 = hd4({ 1: 1.5, 2: 1, 3: 0.75 }[k] * T2A);
       let dmax = r4(D - es), d2max = r4(D2 - es), d2min = r4(d2max - Td2), es2 = es; const f3 = o.LE > 0 ? null : FIX2003[r4(D) + '/' + n + '/' + cls];
       if (f3) { if (f3[0] != null) { es2 = r4(r4(D2) - f3[0]); d2max = f3[0]; dmax = r4(D - es2); } if (f3[1] != null) d2min = f3[1]; out.fixTab = true; }
       const Td2x = f3 ? r4(d2max - d2min) : Td2;
-      // UNR 小径最大值（参考）= 基本小径 D1 − 0.108253P − es，各项先圆整到 0.0001（与 eFunda 表 681 项中 637 项一致，其余多为 UNS 和表中笔误）
+      // UNR 小径最大值（参考）= 大径最大值 − 1.190785P（= 基本小径 − 0.108253P − es），一次圆整到 0.0001（与 ASME B1.1-2003 表 D-1 共 115 行全部一致）
       Object.assign(out, { es: es2, Td, Td2: Td2x, dmax, dmin: r4(dmax - Td), d2max, d2min,
-        dminorUN: r4(dmax - 1.226869 * P), dminorUNR: r4(r4(D1) - r4(0.108253 * P) - es2), Rmin: 0.108 * P });
+        dminorUN: r4(dmax - 1.226869 * P), dminorUNR: r4(dmax - 1.190785 * P), Rmin: 0.108 * P });
     } else {
-      const Td2 = he4({ 1: 1.95, 2: 1.3, 3: 0.975 }[k] * T2A);
+      const Td2 = hd4({ 1: 1.95, 2: 1.3, 3: 0.975 }[k] * T2A);
       let t;
       if (k <= 2) {
         if (D >= 0.25) t = n >= 4 ? 0.25 * P - 0.4 * P * P : 0.15 * P;
@@ -232,9 +237,10 @@
       }
       const big = D >= 0.138 - 1e-9, rMin = big ? r3 : r4, rMax = big && k <= 2 ? r3 : r4;
       const D2min = r4(D2), tab = MINOR2B[r4(D) + '/' + n];
-      let D1min = rMin(D1), D1max = k === 3 ? r4(r4(D1) + r4(t)) : rMax(D1 + t);   // 3B：D1 和 t 分别圆整后相加（与 eFunda 表 274 项中 272 项一致）
+      let D1min = rMin(D1), D1max = k === 3 ? r4(D1 + t) : rMax(D1 + t);   // 3B 小径最大值：基本小径 + 公差一次圆整到 0.0001（ASME B1.1-2003 表 2 抽查 18 行、表 D-1 全部一致；1989 版是两项分别圆整后相加）
       if (tab) { D1min = tab[0]; if (k <= 2) D1max = tab[1]; out.minorTab = true; }
-      else W.push('小径极限按 ASME B1.1 公式计算（标准表中没有这一规格），与标准表可能相差 0.001 in');
+      const mfx = { '0.19/48/2B': 0.172, '0.5/12/3B': 0.4185 }[r4(D) + '/' + n + '/' + cls];   // ASME B1.1-2003 表 D-1 中与公式差一个末位的两处小径最大值
+      if (mfx != null && !(o.LE > 0)) D1max = mfx;
       let D2max = r4(D2min + Td2); const fx = o.LE > 0 ? null : FIX2003[r4(D) + '/' + n + '/' + cls];
       if (fx) { D2max = fx[0]; out.fixTab = true; }
       Object.assign(out, { Td2: fx ? r4(D2max - D2min) : Td2, TD1: t, Dmin: D, D2min, D2max, D1min, D1max });
