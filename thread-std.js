@@ -195,7 +195,7 @@
   const r6 = v => Math.round(v * 1e6 + 1e-9) / 1e6;
   // 四舍六入五成双（banker's rounding）到 0.0001：例如 5/8-11 2A 允许量 0.3 × 0.00550 = 0.00165 → 0.0016（标准表值）
   const he4 = v => { const x = v * 1e4, f = Math.floor(x + 1e-7); return (Math.abs(x - f - 0.5) < 1e-6 ? (f % 2 ? f + 1 : f) : Math.round(x)) / 1e4; };
-  // ASME B1.1-2003 表值（现行 2019 版沿用）。来源：eFunda 全表（1989 版，687 个规格 / 等级）+ ring-plug-thread-gages.com 公布的 2003 版全部变动值（1A/1B、2A/2B、3A/3B 共 286 项）
+  // ASME B1.1-2003 表值（现行 2019 版沿用）。来源：eFunda 全表（1989 版，687 个规格 / 等级）+ ring-plug-thread-gages.com 公布的 2003 版全部变动值（1A/1B、2A/2B、3A/3B 共 287 项）
   //   + Machinery's Handbook 28 表 3（4～6 in 的 12/16/20-UN）。本页公式与这些表值逐项核对：标准系列 UNC/UNF/UNEF/UN 2296 个中径极限只有 12 个差 0.0001 in，
   //   UNS 选定组合的表值没有统一的旋合长度规则（7P～10P、D 都有），公式对不上 82 个。下面这些直接取表值：[规格/牙数/等级] → 外螺纹 [中径最大或 null, 中径最小]，内螺纹 [中径最大]。
   //   以前按 eFunda + Willrich 加的 7 个“表值修正”是 1989 版的旧值，2003 版已改，现删除（2-1/4-12、1-3/8-18、5/16-32 的 2B / 3B 等）。
