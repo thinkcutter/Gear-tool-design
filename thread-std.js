@@ -195,16 +195,17 @@
   const r6 = v => Math.round(v * 1e6 + 1e-9) / 1e6;
   // 四舍六入五成双（banker's rounding）到 0.0001：例如 5/8-11 2A 允许量 0.3 × 0.00550 = 0.00165 → 0.0016（标准表值）
   const he4 = v => { const x = v * 1e4, f = Math.floor(x + 1e-7); return (Math.abs(x - f - 0.5) < 1e-6 ? (f % 2 ? f + 1 : f) : Math.round(x)) / 1e4; };
-  // 公式与 ASME B1.1 表 2 不一致、且有两个独立资料（eFunda 的 B1.1 表 + Willrich 量规中径表 / Nutsthreads 2B 表）印证的表值
-  const FIX = { '2.25/12/2B': 2.2038, '2.25/12/3B': 2.2018, '0.3125/32/2B': 0.2964, '1.375/18/2B': 1.3452, '1.375/18/3B': 1.3436, '0.3125/32/3B': 0.2953, '1.4375/18/2B': 1.4079 };
+  // ASME B1.1-2003 重新计算了表值（1989 版有约 140 个中径极限差 0.0001～0.0004 in）。本页公式与 2003 版 284 个变动值逐项核对，
+  //   只有下面 3 个与 2003 表不同，按 2003 表取值（[规格/牙数/等级] → [中径最大, 中径最小]，null = 用公式）。
+  //   以前按 eFunda、Willrich、MH 等资料加的 7 个“表值修正”是 1989 版的旧值，已删除。
+  const FIX = {}, FIX2003 = { '0.625/11/2A': [0.5643, 0.5588], '6/8/2A': [null, 5.9057] };
   function unified(o) {   // o: { D (in), tpi, cls: '2A'|'2B'..., LE (in, 可选) }
     const D = +o.D, n = +o.tpi, P = 1 / n, cls = String(o.cls || '2A').toUpperCase(), W = [];
     if (!(D > 0 && n > 0)) throw new Error('请填写大径和每英寸牙数');
     const ext = /A$/.test(cls), k = +cls[0]; if (![1, 2, 3].includes(k) || !/^[123][AB]$/.test(cls)) throw new Error('公差等级为 1A、2A、3A（外）或 1B、2B、3B（内）');
-    const ser = seriesOf(D, n), le9 = ser === 'UNEF' || (ser === 'UNS' && !(Math.abs(D - 1) < 1e-6 && n === 14)) || (/-UN$/.test(ser) && LE9P.includes(n));   // 1-14 UNS（原 NF 规格）在表中按 LE = D
+    const ser = seriesOf(D, n), le9 = ser === 'UNEF' || ser === 'UNS' || (/-UN$/.test(ser) && LE9P.includes(n));
     const LE = o.LE > 0 ? +o.LE : le9 ? 9 * P : D, P23 = Math.pow(P, 2 / 3);
     if (ser === 'UNS' && !(o.LE > 0)) W.push('不是 ASME B1.1 标准系列（UNS 特殊螺纹）；按 B1.1 第 5.2 节，旋合长度未知时按 9 个牙距计算，知道实际旋合长度请填写');
-    if ((ser === 'UNEF' || /-UN$/.test(ser)) && !(o.LE > 0)) W.push('UNEF 和恒定螺距 UN 系列：ASME B1.1 表 2 中个别规格的中径极限与第 5.8 节公式相差 0.0001 in（约 2.5 µm），用于量规和验收时请以标准表为准');
     // 5.8.1(c)：2A 中径公差 = 0.0015∛D + 0.0015√LE + 0.015∛P²。与标准表逐项比对得出的圆整做法：
     //   各级中径公差 = 系数 × 公差（6 位小数），允许量 = 0.3 × 公差（5 位小数），都按“四舍六入五成双”圆整到 0.0001
     const T0 = 0.0015 * Math.cbrt(D) + 0.0015 * Math.sqrt(LE) + 0.015 * P23, T2A = r6(T0), T2E = Math.round(T0 * 1e5 + 1e-9) / 1e5;
@@ -212,8 +213,9 @@
     const out = { std: 'UN', D, tpi: n, P, D2, D1, side: ext ? 'ext' : 'int', cls, LE, le9, ser, T2A, W };
     if (ext) {
       const es = k === 3 ? 0 : he4(0.3 * T2E), Td = r4((k === 1 ? 0.09 : 0.06) * P23), Td2 = he4({ 1: 1.5, 2: 1, 3: 0.75 }[k] * T2A);
-      const dmax = r4(D - es), d2max = r4(D2 - es);
-      Object.assign(out, { es, Td, Td2, dmax, dmin: r4(dmax - Td), d2max, d2min: r4(d2max - Td2),
+      let dmax = r4(D - es), d2max = r4(D2 - es), d2min = r4(d2max - Td2), es2 = es; const f3 = FIX2003[r4(D) + '/' + n + '/' + cls];
+      if (f3) { if (f3[0] != null) { es2 = r4(r4(D2) - f3[0]); d2max = f3[0]; dmax = r4(D - es2); } if (f3[1] != null) d2min = f3[1]; out.fixTab = true; }
+      Object.assign(out, { es: es2, Td, Td2, dmax, dmin: r4(dmax - Td), d2max, d2min,
         dminorUN: r4(dmax - 1.226869 * P), dminorUNR: r4(dmax - 1.19078 * P), Rmin: 0.108 * P });
     } else {
       const Td2 = he4({ 1: 1.95, 2: 1.3, 3: 0.975 }[k] * T2A);
