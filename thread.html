@@ -1220,7 +1220,7 @@ const CLS2 = {
   TR: { ext: [['7e', '7e（中等精度，N 旋合）'], ['8e', '8e（中等精度，L 旋合）'], ['8c', '8c（粗糙，N 旋合）'], ['9c', '9c（粗糙，L 旋合）'], ['7c', '7c'], ['9e', '9e']], int: [['7H', '7H（中等精度，N 旋合）'], ['8H', '8H（中等 L / 粗糙 N）'], ['9H', '9H（粗糙，L 旋合）']] },
   B: { ext: [['7e', '7e'], ['8e', '8e'], ['7c', '7c'], ['8c', '8c'], ['9c', '9c'], ['9e', '9e']], int: [['7H', '7H'], ['8H', '8H'], ['9H', '9H']] },
   HA: { ext: [['', 'ISO 5835 / ASTM F543（只有一种公差）']], int: [['', '骨钉只有外螺纹']] },
-  ACME: { ext: [['2G', '2G'], ['3G', '3G'], ['4G', '4G']], int: [['2G', '2G'], ['3G', '3G'], ['4G', '4G']] },
+  ACME: { ext: [['2G', '2G 通用'], ['3G', '3G 通用'], ['4G', '4G 通用'], ['2C', '2C 定心'], ['3C', '3C 定心'], ['4C', '4C 定心'], ['5C', '5C 定心（附录 D，不推荐新设计）'], ['6C', '6C 定心（附录 D，不推荐新设计）']], int: [['2G', '2G 通用'], ['3G', '3G 通用'], ['4G', '4G 通用'], ['2C', '2C 定心'], ['3C', '3C 定心'], ['4C', '4C 定心'], ['5C', '5C 定心（附录 D，不推荐新设计）'], ['6C', '6C 定心（附录 D，不推荐新设计）']] },
   STUB: { ext: [['2G', '2G（B1.8 只有一种公差）']], int: [['2G', '2G（B1.8 只有一种公差）']] }
 };
 const fracName = D => { const w = Math.floor(D + 1e-9), f = D - w; if (f < 1e-9) return String(w); for (const q of [2, 4, 8, 16, 32, 64]) { const n = Math.round(f * q); if (Math.abs(n / q - f) < 1e-9) { const g = (a, b) => b ? g(b, a % b) : a, k = g(n, q); return (w ? w + ' ' : '') + n / k + '/' + q / k; } } return String(D); };
@@ -1516,6 +1516,7 @@ function calcNew(S) {
     else if (S.std === 'HA') { if (side === 'int') throw new Error('ISO 5835 / ASTM F543 只规定骨钉（外螺纹）；骨上的螺孔由配套丝锥攻出，没有内螺纹公差。'); R = TS.bone({ type: S.type, size: S.size }); }
     else if (S.std === 'B') R = TS.buttress({ d: S.d, P: S.P, side, cls: S.cls, n: S.n });
     else if (S.std === 'TR') R = TS.trap({ d: S.d, P: S.P, side, cls: S.cls, n: S.n });
+    else if (S.std === 'ACME' && /C$/.test(S.cls)) R = TS.acmeC({ D: S.d, tpi: S.tpi, side, cls: S.cls });
     else R = TS.acme({ D: S.d, tpi: S.tpi, side, cls: S.cls, stub: S.std === 'STUB' });
   } catch (e) { $('pw').textContent = e.message; $('pout').innerHTML = ''; $('fpar').innerHTML = ''; cur = null; return; }
   cur = Object.assign({ S: Object.assign({}, S, S.std === 'UNJ' ? { d: S.d } : {}), side }, R);
@@ -1641,6 +1642,28 @@ function calcNew(S) {
     if (R.N) rows.push(`<tr><td colspan="6" class="hint" style="white-space:normal">旋合长度（GB/T 5796.4 表 2，按螺距查）：N 组 ${R.N[0]}～${R.N[1]} mm，L 组 &gt; ${R.N[1]} mm。优选公差带：中等精度 N 7H / 7e、L 8H / 8e；粗糙 N 8H / 8c、L 9H / 9c。</td></tr>`);
     notes.push('标记按 GB/T 5796.4-2022：多线写成 Tr40×14P7（2005 版为 Tr40×14(P7)）；内外螺纹配合写成 Tr40×7-7H/7e。');
     notes.push('数值来源：基本偏差、TD₁、Td 与 ISO 2903 样页逐项相同；TD₂、Td₂、Td₃ 为 GB/T 5796.4 表值（Td₃ 表中个别值与 1.25Td₂ + |es| 不完全相等，以表为准）。已与 ISO 2903-2:2025 样页、F-M-S 资料、DIN 103 系列外 7e / 内 7H 表共 1229 项核对，差异全部查明（DIN 103 的 P6、P12 偏差及 P8 牙顶间隙与 ISO / GB 不同）。');
+  } else if (R.std === 'ACMEC') {
+    head = inHead; const P = R.P, old = R.old, k = { '2C': ['0.030√P + 0.006√D', '0.0035√D', '0.0035√D'], '3C': ['0.014√P + 0.0028√D', '0.0015√D', '0.0035√D'], '4C': ['0.010√P + 0.002√D', '0.0010√D', '0.0020√D'], '5C': ['0.014√P + 0.0028√D（同 3C）', '0.0015√D', '0.0035√D'], '6C': ['0.010√P + 0.002√D（同 4C）', '0.0010√D', '0.0020√D'] }[R.cls];
+    name = fracName(S.d) + '-' + S.tpi + ' Acme-' + R.cls + (S.hand === 'L' ? '-LH' : '');
+    g('基本尺寸（ASME B1.5 第 3 章定心 Acme' + (old ? ' / 附录 D' : '') + '：牙型角 29°，牙高 0.5P，大径处配合定心）');
+    inRow('螺距 / 牙高', 'P / h', '', '', '', f4(P) + ' / ' + f4(R.h) + ' in');
+    if (old) inRow('基本大径', 'B', R.B, '', '', 'D − 0.025√D（5C、6C 的大径比公称尺寸小）');
+    inRow('大径 / 中径', (old ? 'B' : 'D') + ' / D₂', old ? R.B : R.D, '', '', '中径 ' + f4(R.D2) + '（' + (old ? 'B' : 'D') + ' − 0.5P）');
+    inRow('中径公差（' + R.cls + '）', 'T', R.Td2, '', '', k[0]);
+    if (ext) {
+      g('外螺纹 ' + R.cls + '：中径允许量 es = ' + f4(R.es) + ' in（B1.5 表 10，按直径范围' + (old ? '；5C 用 2C 列，6C 用 3C 列' : '') + '）');
+      inRow('大径', 'd', R.dmax, R.dmin, f4(R.Td), '公差 ' + k[1]);
+      inRow('中径', 'd₂', R.d2max, R.d2min, f4(R.Td2));
+      inRow('小径', 'd₁', R.d1max, R.d1min, f4(R.Td1), '最大 = ' + (old ? 'B' : 'D') + ' − P − ' + R.a + '；公差 = 1.5 × 中径公差');
+      if (old) notes.push('5C、6C 外螺纹牙底圆角 0.07P～0.10P = ' + f4(0.07 * P) + '～' + f4(0.10 * P) + ' in（附录 D）。');
+    } else {
+      g('内螺纹 ' + R.cls);
+      inRow('大径', 'D', R.Dmax, R.Dmin, f4(R.Dmax - R.Dmin), '最小 = ' + (old ? 'B + 0.001√B' : 'D + 0.001√D') + '；公差 ' + k[2]);
+      inRow('中径', 'D₂', R.D2max, R.D2min, f4(R.Td2));
+      inRow('小径', 'D₁', R.D1max, R.D1min, f4(R.D1max - R.D1min), '最小 = ' + (old ? 'B' : 'D') + ' − 0.9P；公差 0.05P（不小于 0.005）');
+    }
+    notes.push('定心 Acme 在大径处间隙很小，大径配合保持同轴，避免牙侧楔紧；外螺纹中径允许量 ≥ 内螺纹大径允许量 + 内、外大径公差之和（B1.5 的定心条件）。各项允许量、公差先圆整到 0.0001 in 再相加。');
+    notes.push('已与 Machinery’s Handbook 28 表 8b / 8c（2C、3C、4C，1/2～5 in，627 项）和 ASME B1.5-1997 附录 D 表 D1（5C、6C，342 项）核对：外螺纹小径最小值有 5 处表中末位比公式大 0.0001，直接取表值；表 D1 有 1 处识别错字（7/8-6 5C 中径最大值）。');
   } else {
     head = inHead; const stub = S.std === 'STUB', P = R.P;
     name = fracName(S.d) + '-' + S.tpi + (stub ? ' Stub Acme-2G' : ' Acme-' + R.cls) + (S.hand === 'L' ? '-LH' : '');
@@ -1657,7 +1680,7 @@ function calcNew(S) {
       inRow('大径', 'D', R.Dmax, R.Dmin, f4(R.Dmax - R.Dmin), '最小 = D + ' + R.a); inRow('中径', 'D₂', R.D2max, R.D2min, f4(R.Td2));
       inRow('小径', 'D₁', R.D1max, R.D1min, f4(R.D1max - R.D1min), '最小 = D − ' + (stub ? '0.6P' : 'P'));
     }
-    if (!stub) notes.push('通用 Acme（2G/3G/4G）在大径和小径上都有间隙，靠牙侧对中；要求径向定心时用 C 级（定心 Acme，本页暂未加入）。');
+    if (!stub) notes.push('通用 Acme（2G/3G/4G）在大径和小径上都有间隙，靠牙侧对中；要求径向定心时用 C 级（定心 Acme，在“公差等级”里选 2C～6C）。');
   }
   $('pout').innerHTML = '<caption style="text-align:left;font-weight:700;padding:4px 0 8px">' + name + '</caption>' + head + rows.join('');
   cur.name = name; $('pw').innerHTML = (R.W || []).join('<br>'); $('pnote').innerHTML = notes.join('<br>');
@@ -1798,10 +1821,11 @@ function extProfile(C) {
       note: `梯形螺纹 Tr 30° 牙型：按“自定义牙型”带入，牙侧角 15°，中径取 ${C.cls} 公差带中值 ${f3(d2t)} mm，牙底径取小径公差带中值 ${f3(d3t)} mm，牙顶宽（大径处）${f3(e)} mm；牙底圆角 R₂ 只规定最大值 a_c = ${C.ac} mm，这里取尖角。` };
   }
   if (st === 'ACME' || st === 'STUB') {
-    const P = C.P * IN, b = 14.5, d = C.D * IN, d2t = (C.d2max + C.d2min) / 2 * IN, d1t = (C.d1max + C.d1min) / 2 * IN;
+    const P = C.P * IN, b = 14.5, d = (C.B || C.D) * IN, d2t = (C.d2max + C.d2min) / 2 * IN, d1t = (C.d1max + C.d1min) / 2 * IN;
     const e = P / 2 - (d - d2t) * TB(b);
-    return { tp: 'cu', d, P, dr: d1t, a1: b, a2: b, e, r1: 0, r2: 0, rc: 0,
-      note: `${st === 'STUB' ? '短牙 Acme' : 'Acme'} 29° 牙型：按“自定义牙型”带入，牙侧角 14.5°，中径取 ${C.cls} 公差带中值 ${f3(d2t)} mm，牙底径取小径公差带中值 ${f3(d1t)} mm，牙顶宽（大径处）${f3(e)} mm；标准没有规定牙底圆角，取尖角。` };
+    const rf = C.old ? 0.085 * P : 0;   // 5C、6C：附录 D 规定外螺纹牙底圆角 0.07P～0.10P，取中值
+    return { tp: 'cu', d, P, dr: d1t, a1: b, a2: b, e, r1: rf, r2: rf, rc: 0,
+      note: `${st === 'STUB' ? '短牙 Acme' : 'Acme'} 29° 牙型：按“自定义牙型”带入，牙侧角 14.5°，中径取 ${C.cls} 公差带中值 ${f3(d2t)} mm，牙底径取小径公差带中值 ${f3(d1t)} mm，牙顶宽（大径处）${f3(e)} mm；` + (C.old ? `牙底圆角按附录 D 的 0.07P～0.10P 取中值 ${f3(rf)} mm。` : '标准没有规定牙底圆角，取尖角。') };
   }
   if (st === 'M' || st === 'UN') { const met = st === 'M'; return { tp: 'm60', d: met ? C.S.d : C.S.d * IN, P: met ? C.S.P : IN / C.S.tpi, note: '普通螺纹和统一螺纹都是 60° 基本牙型，外螺纹牙底按整圆弧 R = 0.1443P（统一螺纹 UNR 牙底圆弧 0.108P～0.144P，也在此范围内）。' }; }
   if (st === 'G' || st === 'R') {

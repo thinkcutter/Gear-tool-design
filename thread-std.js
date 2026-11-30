@@ -399,6 +399,31 @@
     return out;
   }
 
+  // ---------------- 定心 Acme（ASME B1.5 第 3 章：2C、3C、4C；附录“备选定心 Acme”5C、6C，不推荐新设计） ----------------
+  // 表 12（MH28 表 12）：内螺纹大径允许量 0.001√D；大径公差 外 2C 0.0035√D、3C 0.0015√D、4C 0.0010√D，内 2C / 3C 0.0035√D、4C 0.0020√D；
+  // 外螺纹小径允许量 0.020（≤ 10 牙/in）/ 0.010；内螺纹小径最小 = D − 0.9P，公差 0.05P（最小 0.005）。各项先圆整到 0.0001（正好一半舍成双数），再相加。
+  // 中径允许量 = 表 10（与通用 Acme 表 9 同），中径公差 2C = 0.030√P + 0.006√D、3C = 0.014√P + 0.0028√D、4C = 0.010√P + 0.002√D。
+  // 5C、6C（B1.5-1997 附录 D，原 NBS H28-1957）：基本大径 B = D − 0.025√D，各直径以 B 为基准；5C 的公差同 3C、允许量同 2C 列，6C 公差同 4C、允许量同 3C 列；
+  // 内螺纹大径允许量按 0.001√B（与附录 D 表 D1 的 1 1/8、2 3/4 两行一致），公差按 √D；外螺纹牙底圆角 0.07P～0.10P。
+  // MH28 表 8b / 8c 共 57 个外螺纹小径最小值中，以下 5 个比“小径最大值 − 1.5 × 中径公差”的结果大 0.0001（表中末位不规则），直接取表值
+  const ACMECFIX = { '1.75/4/3C': 1.4640, '3.5/2/2C': 2.9314, '3.5/2/3C': 2.9574, '4.5/2/3C': 3.9563, '4.5/2/4C': 3.9631 };
+  function acmeC(o) {   // o: { D, tpi, side, cls: '2C'|'3C'|'4C'|'5C'|'6C' }
+    const D = +o.D, n = +o.tpi, P = 1 / n, ext = o.side !== 'int', cls = ['2C', '3C', '4C', '5C', '6C'].includes(o.cls) ? o.cls : '2C', W = [];
+    if (!(D > 0 && n > 0)) throw new Error('请填写大径和每英寸牙数');
+    const row = ACME_ES.find(r => D <= r[0] + 1e-9);
+    if (!row) throw new Error('B1.5 表 10 的中径允许量只到 5 1/2 in');
+    const old = cls === '5C' || cls === '6C', k = { '2C': [1, 0.030, 0.006, 0.0035, 0.0035], '3C': [2, 0.014, 0.0028, 0.0015, 0.0035], '4C': [3, 0.010, 0.002, 0.0010, 0.0020],
+      '5C': [1, 0.014, 0.0028, 0.0015, 0.0035], '6C': [2, 0.010, 0.002, 0.0010, 0.0020] }[cls];
+    const sD = Math.sqrt(D), B = old ? r4(D - 0.025 * sD) : D, es = row[k[0]], t2u = k[1] * Math.sqrt(P) + k[2] * sD, t2 = r4(t2u);
+    const a = n <= 10 ? 0.020 : 0.010, aM = he4(0.001 * Math.sqrt(B)), tE = he4(k[3] * sD), tI = he4(k[4] * sD), t1 = Math.max(0.005, he4(0.05 * P));
+    if (!ACMES.some(q => Math.abs(q.D - D) < 1e-6 && q.n === n) || D < 0.5 - 1e-9) W.push('不是 B1.5 定心 Acme 标准系列规格（1/2～5 in），按同样公式计算');
+    if (old) W.push('5C、6C 是 ASME B1.5 附录 D 的定心 Acme，标准注明不推荐用于新设计');
+    const D2 = B - 0.5 * P, out = { std: 'ACMEC', D, B, tpi: n, P, h: 0.5 * P, D2, cls, side: ext ? 'ext' : 'int', es, Td2: t2, a, aM, tE, tI, t1, W, beta: 14.5, flat: 0.3707 * P, old };
+    if (ext) { const d1max = r4(B - P - a); Object.assign(out, { dmax: B, dmin: r4(B - tE), Td: tE, d2max: r4(D2 - es), d2min: r4(r4(D2 - es) - t2), d1max, d1min: ACMECFIX[r4(D) + '/' + n + '/' + cls] || r4(d1max - 1.5 * t2u), Td1: 1.5 * t2u }); }
+    else { const Dmin = r4(B + aM), D1min = r4(B - 0.9 * P); Object.assign(out, { Dmin, Dmax: r4(Dmin + tI), D2min: r4(D2), D2max: r4(D2 + t2), D1min, D1max: r4(D1min + t1) }); }
+    return out;
+  }
+
   // ---------------- 螺纹铣刀刃形（三维包络） ----------------
   // 螺纹铣刀（环形刃、无螺旋角）轴线与螺纹轴线平行，刀心沿半径 e 的螺旋线插补，导程 = 螺纹导程。
   // 刀具与螺旋面一起做同一个螺旋运动，相对位置不变，所以只要检查一个位置：刀具回转面上半径 ρ 的那一圈，
@@ -713,5 +738,5 @@
     return { std: ty, size: String(o.size), d: d1, d1max: d1, d1min: +(d1 - 0.15).toFixed(3), d5max: d5, d5min: +(d5 - t5).toFixed(3), Td1: 0.15, Td5: t5, e, P, r4, r5, al, be, h, root, rootFlat: root - used,
       prof: ty === 'HA' && d1 <= 2 ? 0.050 : 0.075, side: 'ext', W: [] };
   }
-  window.TS = { tapD, tapNPT, tapNPS, NPSTAP, GB968, gb968Row, tapHtol, tapPipe, tapT, tapAngle, tapPitch, TAPUSE, FLEAD, tapISO, tapH, tapDrill, CHAMF, TAPK, millEnvelope, mj, unj, whit, acme, trap, buttress, bone, BONE, BT_SER, trPref, TR_SER, TR_P, TRT, MJ_LIST, WHIT, ACMES, he4, pipeG, pipeR, pipeNPT, P55, R7, NPT, NPSC, NPSF, tolG, metric, unified, seriesOf, COARSE, FINE, UNLIST, rngOf, tolM, devM, TLE, RNG, r4, r3, roundR40 };
+  window.TS = { tapD, tapNPT, tapNPS, NPSTAP, GB968, gb968Row, tapHtol, tapPipe, tapT, tapAngle, tapPitch, TAPUSE, FLEAD, tapISO, tapH, tapDrill, CHAMF, TAPK, millEnvelope, mj, unj, whit, acme, acmeC, trap, buttress, bone, BONE, BT_SER, trPref, TR_SER, TR_P, TRT, MJ_LIST, WHIT, ACMES, he4, pipeG, pipeR, pipeNPT, P55, R7, NPT, NPSC, NPSF, tolG, metric, unified, seriesOf, COARSE, FINE, UNLIST, rngOf, tolM, devM, TLE, RNG, r4, r3, roundR40 };
 })();
