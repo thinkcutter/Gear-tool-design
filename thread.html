@@ -2236,7 +2236,7 @@ function renderTap() {
         : [['日本 P 级（YAMAWA，按 TAS；不二越也用 P 记号）', Array.from({ length: 8 }, (_, i) => ['JP:P:' + (i + 1), 'P' + (i + 1)])],
            ['日本 OSG OH 级（.5 为半级，数值按公式推算）', Array.from({ length: 15 }, (_, i) => { const n = 1 + i / 2; return ['JP:OH:' + n, 'OH' + n + (i % 2 ? '（半级，推算）' : '')]; })]];
       $('tc').innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('') + jp.map(([lab, L]) => `<optgroup label="${lab}">` + L.map(([v, t]) => `<option value="${v}">${t}</option>`).join('') + '</optgroup>').join(''); $('tc').value = (form ? 'F' : 'ISO') + lv;
-      $('tcl').textContent = form ? '挤压丝锥公差带（GB/T 28253-2012）' : '丝锥公差带（GB/T 968-2007 / ISO 2857）';
+      $('tcl').textContent = form ? '挤压丝锥公差带（GB/T 28253-2012；日本 OSG RH 级）' : '丝锥公差带（GB/T 968-2007 / ISO 2857；美制 D 极限；日本 P、OH 级）';
     } else { $('tc').innerHTML = Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}">H${i + 1}</option>`).join('') + Array.from({ length: 4 }, (_, i) => `<option value="L${i + 1}">L${i + 1}（低于基本中径）</option>`).join(''); $('tc').value = '3'; $('tcl').textContent = '丝锥中径 H / L 极限（ASME B94.9）'; }
     const LT = form ? TS.FLEAD : TS.CHAMF;
     $('tfl').textContent = form ? '挤压锥形式（GB/T 28253 表 7）' : '切削锥形式（DIN 2197）';
@@ -2277,7 +2277,7 @@ function renderTap() {
     if (!G) notes.push('Rp 丝锥的偏差直接取 ISO 5969 表 1（俄罗斯 ГОСТ 19090-93 等同采用，全表 15 个规格已核对）；表值与 0.3t、0.1t 的简单圆整不完全一致（如 Rp1/2：0.3t = 85.0 µm，表为 86 µm），以表为准。');
   } else if (T.isJP) {
     const SY = { P: 'YAMAWA P 级', OH: 'OSG OH 级', RH: 'OSG RH 级（挤压丝锥）' }[T.sys], nm = (T.sys === 'P' ? 'P' : T.sys) + T.n;
-    const rule = T.type === 'A' ? '螺距 ≤ 0.6：上偏差 = 10 + 15n µm，公差 15 µm' : T.type === 'B' ? (T.sys === 'OH' ? '螺距 ≥ 0.7：上偏差 = 20n µm，公差 20 µm' : 'B 型：上偏差 = 20n µm，公差 20 µm') : T.type === 'C' ? 'C 型（大直径粗牙）：上偏差 = 20n µm，公差 40 µm' : '上偏差 = 12.7n µm，公差 12.7 µm';
+    const rule = T.type === 'A' ? '螺距 ≤ 0.6：上偏差 = 10 + 15n µm，公差 15 µm' : T.type === 'B' ? (T.sys === 'OH' ? '螺距 ≥ 0.7：上偏差 = 20n µm，公差 20 µm' : 'B 型：上偏差 = 20n µm，公差 20 µm') : T.type === 'C' ? 'C 型（M27 以上粗牙）：上偏差 = 20n µm，公差 40 µm' : '上偏差 = 12.7n µm，公差 12.7 µm';
     const um = v => (Math.round(v * 10) / 10).toString();
     g(`丝锥 ${nm}（${SY}${T.sys === 'P' ? '，' + T.type + ' 型' : ''}；${rule}）`);
     r('中径 d₂', `${f3(T.d2min)}～${f3(T.d2max)} mm（基本中径 +${um(T.Em)}～+${um(T.Es)} µm，公差 ${um(T.tol)} µm）` + (T.half ? '，<b>半级数值是按公式推算的，厂家没有公布</b>' : ''));
