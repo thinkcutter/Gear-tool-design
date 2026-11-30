@@ -175,7 +175,8 @@ header{position:relative}
   <div class="meta" id="mmeta"></div>
   <div class="say">螺纹铣刀是环形刃（没有螺旋角），轴线与螺纹轴线平行，刀心沿螺旋线插补，每转一圈沿轴向走一个导程。刃口与螺纹的螺旋面方向不一致，<b>刀具轴向刃形不能直接用螺纹的轴向牙型</b>，要按三维包络修正：刀具回转面随刀心做同一个螺旋运动，相对螺旋面不动，刃形上半径 ρ 的一圈在每个角度上都不能进到牙体里，取不过切的最大刃形，切点处与螺旋面相切。修正量随刀具直径与螺纹直径之比、导程角增大而增大。牙侧角小（梯形、锯齿形、骨钉）或刀径比大时，修正后牙侧靠近槽底的一段仍会留料，下面另做扫掠核算给出残留量。</div>
   <div class="play">
-    <div><svg class="fig" id="fmill" viewBox="-60 -8 120 90"></svg><div class="cap" id="fmillcap"></div></div>
+    <div><svg class="fig" id="fmill" viewBox="-60 -8 120 90"></svg><div class="cap" id="fmillcap"></div>
+      <svg class="fig" id="fmillcor" viewBox="0 0 120 70" style="margin-top:8px"></svg><div class="cap" id="fmillcorcap"></div></div>
     <div class="ctl">
       <label>刀具切削直径 Dc（mm）</label><input id="mdt" type="number" step="any" value="0">
       <div class="hint" id="mdth"></div>
@@ -474,6 +475,7 @@ header{position:relative}
   <h2>版本记录</h2>
   <div class="meta">本页依据 GB/T 192、193、196、197、14791，GB/T 5796、13576、7306、7307，ISO 68-1、965-1、228-1、5835 和 ASTM F543 整理，标准原文不一致时以标准为准。</div>
   <ul>
+    <li><b>2026-12-01 螺纹铣刀刃形图改为按实际比例</b>：原来把修正量放大十几倍画在刃形上，刀尖圆弧段修正量逐渐减到 0，放大后看起来像刀尖“鼓起来”、牙侧与圆弧不相切，其实刃形是光滑的（M10×1.5 外螺纹实际修正只有 5 µm）。现在刃形按实际比例画，修正量沿刃高的分布另画一条曲线。</li>
     <li><b>2026-12-01 螺纹铣刀页加入“刀具制造补偿”</b>：铣出的螺纹由刃口扫出的回转轮廓决定；有螺旋槽、前角时，刃口各点落在铲背的不同高度上，按目标刃形 1:1 磨出的刀会走样。新增两种铲背方式可选（径向铲背 / 沿螺旋槽方向铲背），输入螺旋角、槽旋向、前角、后角，给出不补偿时的牙侧角误差、轴向偏差和对螺纹中径的影响，以及补偿后应磨的刃形（可导出 DXF）。前角滞后角、不补偿牙侧角、补偿正算共 619 项与几何作图和另写的刃口求交程序核对一致；20° 螺旋槽、60° 牙型的畸变量与行业资料（约 1°～2°）一致。</li>
     <li><b>2026-12-01 丝锥页加入日本丝锥中径等级</b>：①YAMAWA P 级（按日本工具工业会 TAS）：A 型（螺距 ≤ 0.6）从 +10 µm 起每级 15 µm，B 型每级 20 µm，C 型（M25 以上粗牙，按 YAMAWA 型别表）上偏差同 B 型、公差 40 µm，适用 M1～M52；P 级只规定中径，样本中大径、小径公差栏为“—”；②OSG OH 级（切削丝锥：螺距 ≤ 0.6 每级 15、0.7～4 每级 20、≥ 4 公差 30 µm，不分直径）和挤压丝锥 OSG RH 级 = YAMAWA G 级（每级 12.7 µm）；③每个等级同时列出同规格 GB/T 968 / GB/T 28253 的 H 级，标出重叠的等级。与 YAMAWA、不二越、OSG 样本表值 79 项核对一致。OH1.5 这类半级厂家没有公布数值，按公式推算并标注。</li>
     <li><b>2026-11-30 补充：锯齿形按国标、螺纹铣刀支持不对称牙型</b>：①找到 GB/T 13576.4-2008 各表（公差、基本偏差、中径 / 小径公差、旋合长度）和第 9 章公式，锯齿形改按国标：外螺纹 e 偏差 P12 为 −160 µm（DIN 513-3 为 −170），大径公差 h9 / H10 只用于大径定心，补上 360～640 mm 规格（P12、18、24、44 的 355～640 段公差）和第三系列；国标全表 760 项对引擎一致（手册转载的 1 处错字另注）。②小螺纹 S 的 P 0.25、0.3 公差已与 JIS B 0201:2017 附属書 A 原表核对，不再是反推值。③螺纹铣刀页支持锯齿形 B（内、外）和骨钉 HA / HB：两侧按各自牙侧角和牙底圆弧做三维包络，可选牙型方向。④螺纹铣刀页新增“残留牙型误差”：把修正刃形沿螺旋线扫掠，独立核算实际切出的牙型；牙侧角小或刀径比大时牙侧靠近槽底的一段切不到，会显示残留量、所在直径和对中径的影响，并给出中径处不再残留的刀具直径。</li>
@@ -2148,7 +2150,8 @@ function renderMill() {
     sel.map(q => `<tr><td class="n">${f3(q.rho)}</td><td class="n">${f3(q.r0)}</td><td class="n">${f4(q.zL)}</td><td class="n">${f4(q.zR)}</td><td class="n">${f4(q.zR - q.zL)}</td><td class="n">${(q.dL * 1000).toFixed(1)} / ${(q.dR * 1000).toFixed(1)}</td></tr>`).join('');
   // 图：修正后刃形（实线）与螺纹轴向牙型（虚线），修正量放大
   const svg = $('fmill'); svg.innerHTML = '';
-  const span = Math.max(G.P, Math.abs(G.rroot - G.rlim) * 2.2), s = 100 / span, k = R.dmax > 0 ? Math.max(1, Math.round(0.05 * G.P / R.dmax)) : 1;
+  // 刃形按实际比例画（修正量只有几微米到几十微米，放大画会在牙尖圆弧段——修正量逐渐减到 0 的地方——出现假的“台阶”）；修正量另画曲线
+  const span = Math.max(G.P, Math.abs(G.rroot - G.rlim) * 2.2), s = 100 / span, k = 1;
   const ys = q => (R.rho - q.rho) * s, top = R.rows.map(q => q);
   const ptsA = top.map(q => [(q.zL + q.dL * (k - 1)) * s, ys(q)]), ptsB = top.slice().reverse().map(q => [(q.zR - q.dR * (k - 1)) * s, ys(q)]);   // 修正量放大 k 倍：刃形向内收
   const ptsN = top.map(q => [-(q.h0L != null ? q.h0L : q.h0) * s, ys(q)]).concat(top.slice().reverse().map(q => [(q.h0R != null ? q.h0R : q.h0) * s, ys(q)]));
@@ -2158,7 +2161,20 @@ function renderMill() {
   const xs = ptsA.concat(ptsB, ptsN).map(p => p[0]), x0 = Math.min(-60, Math.min(...xs) - 6), x1 = Math.max(60, Math.max(...xs) + 6);
   svg.setAttribute('viewBox', `${x0.toFixed(1)} -8 ${(x1 - x0).toFixed(1)} ${hmax + 16}`);
   tx(svg, 0, -2, '刀尖（槽底）', { fs: 4 }); tx(svg, 0, hmax + 7, '刃形中心线，向下为刀具中心方向', { fs: 3.6, fill: 'var(--muted)' });
-  $('fmillcap').textContent = `实线：修正后的刀具轴向刃形；虚线：螺纹轴向牙型（未修正）。${k > 1 ? '修正量放大 ' + k + ' 倍显示。' : '按实际比例显示。'}` + (G.asym ? `图中左边是 Z− 边（${sL}），右边是 Z+ 边（${sR}）。` : '');
+  $('fmillcap').textContent = `实线：修正后的刀具轴向刃形；虚线：螺纹轴向牙型（未修正）。按实际比例画，每侧最大修正 ${(R.dmax * 1000).toFixed(1)} µm${R.dmax < 0.01 * G.P ? '，两线基本重合' : ''}；修正量沿刃高的分布见下图。` + (G.asym ? `左边是 Z− 边（${sL}），右边是 Z+ 边（${sR}）。` : '');
+  // 修正量曲线：横轴为刃形半径（左 = 刀尖），纵轴为每侧轴向修正量 µm
+  {
+    const cv = $('fmillcor'); cv.innerHTML = ''; const rs = R.rows, r0 = rs[0].rho, r1 = rs[rs.length - 1].rho, mx = Math.max(1e-6, ...rs.map(q => Math.max(q.dL, q.dR))) * 1000;
+    const nice = v => { const p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }, ym = nice(mx * 1.05);
+    const X = r => 14 + (r0 - r) / (r0 - r1 || 1) * 100, Y = v => 58 - v / ym * 50;
+    mk('line', { x1: 14, y1: 58, x2: 114, y2: 58, stroke: 'var(--muted)', 'stroke-width': 0.3 }, cv); mk('line', { x1: 14, y1: 8, x2: 14, y2: 58, stroke: 'var(--muted)', 'stroke-width': 0.3 }, cv);
+    for (const t of [0, 0.5, 1]) { mk('line', { x1: 14, y1: Y(ym * t), x2: 114, y2: Y(ym * t), stroke: 'var(--line, #ccd)', 'stroke-width': 0.15 }, cv); tx(cv, 12, Y(ym * t) + 1.2, String(+(ym * t).toFixed(3)), { fs: 3.2, a: 'end', fill: 'var(--muted)' }); }
+    tx(cv, 14, 63.5, f3(r0) + '（刀尖）', { fs: 3.2, a: 'start', fill: 'var(--muted)' }); tx(cv, 114, 63.5, f3(r1) + '（牙顶边界）', { fs: 3.2, a: 'end', fill: 'var(--muted)' }); tx(cv, 64, 68.5, '刃形半径 ρ（mm）', { fs: 3.2, fill: 'var(--muted)' });
+    tx(cv, 14, 4.5, '每侧轴向修正量（µm）', { fs: 3.2, a: 'start', fill: 'var(--muted)' });
+    const pl = (key, col, dash) => mk('polyline', Object.assign({ points: rs.map(q => X(q.rho).toFixed(2) + ',' + Y(q[key] * 1000).toFixed(2)).join(' '), fill: 'none', stroke: col, 'stroke-width': 0.7 }, dash ? { 'stroke-dasharray': '2 1.2' } : {}), cv);
+    pl('dL', 'var(--accent)'); pl('dR', 'var(--blue)', true);
+    $('fmillcorcap').textContent = `实线 Z− 边（${sL}），虚线 Z+ 边（${sR}）。刀尖处若是圆弧（槽底圆角），圆弧段牙侧逐渐变平，轴向修正量随之减到 0，所以刀尖附近曲线下降；最右端牙顶边界处只在一点接触，也回到 0。这是真实的修正量分布，刃形本身是光滑的。`;
+  }
   // G 代码（圆柱螺纹）
   const nt = Math.max(1, Math.round(+$('mnt').value || 1)), Lth = +$('mlth').value || 0, climb = $('mdir').value === 'climb', rh = C.S.hand !== 'L';
   const ccw = ext ? !climb : climb, up = ccw === rh, Gc = ccw ? 'G03' : 'G02';
