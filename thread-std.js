@@ -738,5 +738,33 @@
     return { std: ty, size: String(o.size), d: d1, d1max: d1, d1min: +(d1 - 0.15).toFixed(3), d5max: d5, d5min: +(d5 - t5).toFixed(3), Td1: 0.15, Td5: t5, e, P, r4, r5, al, be, h, root, rootFlat: root - used,
       prof: ty === 'HA' && d1 <= 2 ? 0.050 : 0.075, side: 'ext', W: [] };
   }
-  window.TS = { tapD, tapNPT, tapNPS, NPSTAP, GB968, gb968Row, tapHtol, tapPipe, tapT, tapAngle, tapPitch, TAPUSE, FLEAD, tapISO, tapH, tapDrill, CHAMF, TAPK, millEnvelope, mj, unj, whit, acme, acmeC, trap, buttress, bone, BONE, BT_SER, trPref, TR_SER, TR_P, TRT, MJ_LIST, WHIT, ACMES, he4, pipeG, pipeR, pipeNPT, P55, R7, NPT, NPSC, NPSF, tolG, metric, unified, seriesOf, COARSE, FINE, UNLIST, rngOf, tolM, devM, TLE, RNG, r4, r3, roundR40 };
+  // ---------------- 小螺纹 S（GB/T 15054.1/.2-2018 = ISO 1501:2009）与统一小螺纹 UNM（ASME B1.10M-2004） ----------------
+  // 系列：[公称直径, 螺距, 系列(1/2)]
+  const MINI = [[0.3, 0.08, 1], [0.35, 0.09, 2], [0.4, 0.1, 1], [0.45, 0.1, 2], [0.5, 0.125, 1], [0.55, 0.125, 2], [0.6, 0.15, 1], [0.7, 0.175, 2], [0.8, 0.2, 1], [0.9, 0.225, 2], [1, 0.25, 1], [1.1, 0.25, 2], [1.2, 0.25, 1], [1.4, 0.3, 2]];
+  // ISO 1501 表 4、表 6（µm，P 0.25、0.3 按 GB/T 15054.2 极限尺寸表反推）：[G 的 EI, TD2(3), TD2(4), TD1(5), TD1(6), Td(3), Td2(5), Td3(4)]
+  const MINI_T = { 0.08: [6, 14, 20, 17, null, 16, 20, 20], 0.09: [6, 16, 22, 22, null, 18, 22, 22], 0.1: [6, 18, 24, 26, 38, 20, 24, 24], 0.125: [8, 18, 26, 35, 55, 20, 26, 28],
+    0.15: [8, 20, 28, 46, 66, 25, 28, 32], 0.175: [10, 22, 32, 53, 73, 25, 32, 36], 0.2: [10, 26, 36, 57, 77, 30, 36, 40], 0.225: [10, 30, 40, 61, 81, 30, 40, 44], 0.25: [12, 32, 44, 65, 85, 35, 44, 48], 0.3: [12, 38, 50, 73, 93, 40, 50, 56] };
+  function mini(o) {   // o: { std: 'S'|'UNM', d, side, cls }
+    const unm = o.std === 'UNM', d = +o.d, ext = o.side !== 'int', row = MINI.find(r => Math.abs(r[0] - d) < 1e-9), W = [];
+    if (!row) throw new Error((unm ? 'ASME B1.10M' : 'GB/T 15054 / ISO 1501') + ' 只有 0.3～1.4 mm 的 14 个规格');
+    const P = row[1], r3_ = v => Math.round(v * 1000 + 1e-7) / 1000;
+    const d2 = r3_(d - 0.6495191 * P), D1 = r3_(d - 0.96 * P), d3 = r3_(d - (unm ? 1.1451815 : 1.12) * P);
+    const out = { std: unm ? 'UNM' : 'S', d, P, ser: row[2], d2, D2: d2, D1, d3, side: ext ? 'ext' : 'int', W, H: 0.8660254 * P };
+    if (unm) {   // 表 2 / 表 6：公差 = aP + b，由已圆整的基本尺寸加减后圆整到 0.001
+      const T = { Td: 0.12 * P + 0.006, Td2: 0.08 * P + 0.008, Td3: 0.16 * P + 0.008, TD: 0.168 * P + 0.008, TD2: 0.08 * P + 0.008, TD1: 0.32 * P + 0.012 }, Dmaj = r3_(d + 0.0721688 * P);
+      Object.assign(out, { cls: ext ? 'UNM 外螺纹' : 'UNM 内螺纹', Dmaj, T });
+      if (ext) Object.assign(out, { dmax: d, dmin: r3_(d - T.Td), d2max: d2, d2min: r3_(d2 - T.Td2), d3max: d3, d3min: r3_(d3 - T.Td3) });
+      else Object.assign(out, { D1min: D1, D1max: r3_(D1 + T.TD1), D2min: d2, D2max: r3_(d2 + T.TD2), Dmin: Dmaj, Dmax: r3_(Dmaj + T.TD) });
+      return out;
+    }
+    const t = MINI_T[P], cls = String(o.cls || (ext ? '5h3' : '4H5'));
+    if (ext) { if (cls !== '5h3') throw new Error('小螺纹外螺纹只有 5h3 一种公差带');
+      return Object.assign(out, { cls, Td: t[5], Td2: t[6], Td3: t[7], dmax: d, dmin: r3_(d - t[5] / 1000), d2max: d2, d2min: r3_(d2 - t[6] / 1000), d3max: d3, d3min: r3_(d3 - t[7] / 1000) }); }
+    const m = cls.match(/^([34])([GH])([56])$/);
+    if (!m || (m[1] === '3') !== (m[2] === 'G')) throw new Error('小螺纹内螺纹公差带为 3G5、3G6、4H5、4H6');
+    const g = m[2] === 'G', EI = g ? t[0] : 0, TD2 = g ? t[1] : t[2], TD1 = m[3] === '5' ? t[3] : t[4];
+    if (TD1 == null) throw new Error('螺距 ' + P + ' mm 没有规定 6 级小径公差，请选 3G5 或 4H5');
+    return Object.assign(out, { cls, EI, TD2, TD1, Dmin: r3_(d + EI / 1000), D2min: r3_(d2 + EI / 1000), D2max: r3_(d2 + (EI + TD2) / 1000), D1min: D1, D1max: r3_(D1 + TD1 / 1000) });
+  }
+  window.TS = { tapD, tapNPT, tapNPS, NPSTAP, GB968, gb968Row, tapHtol, tapPipe, tapT, tapAngle, tapPitch, TAPUSE, FLEAD, tapISO, tapH, tapDrill, CHAMF, TAPK, millEnvelope, mj, unj, whit, acme, acmeC, mini, MINI, trap, buttress, bone, BONE, BT_SER, trPref, TR_SER, TR_P, TRT, MJ_LIST, WHIT, ACMES, he4, pipeG, pipeR, pipeNPT, P55, R7, NPT, NPSC, NPSF, tolG, metric, unified, seriesOf, COARSE, FINE, UNLIST, rngOf, tolM, devM, TLE, RNG, r4, r3, roundR40 };
 })();

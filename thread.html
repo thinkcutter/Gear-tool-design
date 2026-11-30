@@ -111,7 +111,7 @@ header{position:relative}
 <div class="pane" id="p-par">
 <section class="card" id="cpar">
   <h2>螺纹参数（内、外螺纹极限尺寸）</h2>
-  <div class="meta">公制普通螺纹按 ISO 965-1 / -2（GB/T 197、GB/T 15756）；统一螺纹 UNC / UNF / UNEF / UN / UNS 按 ASME B1.1；管螺纹 G、R / Rc / Rp、NPT / NPSC、NPTF / NPSF；航空 MJ、UNJ；惠氏 BSW / BSF；梯形 Tr（GB/T 5796）；Acme、短牙 Acme</div>
+  <div class="meta">公制普通螺纹按 ISO 965-1 / -2（GB/T 197、GB/T 15756）；统一螺纹 UNC / UNF / UNEF / UN / UNS 按 ASME B1.1；管螺纹 G、R / Rc / Rp、NPT / NPSC、NPTF / NPSF；航空 MJ、UNJ；惠氏 BSW / BSF；梯形 Tr（GB/T 5796）、锯齿形 B（GB/T 13576 / DIN 513）；骨钉 HA / HB（ISO 5835）；小螺纹 S（GB/T 15054）、UNM（ASME B1.10M）；Acme 通用 2G～4G、定心 2C～6C、短牙 Acme</div>
   <div class="play">
     <div>
       <svg class="fig" id="fpar" viewBox="-110 -64 220 128"></svg>
@@ -119,7 +119,7 @@ header{position:relative}
       <svg class="fig" id="fpar2" viewBox="-100 -4 200 98" style="display:none"></svg>
     </div>
     <div class="ctl">
-      <label>螺纹标准</label><select id="ps"><option value="M">公制普通螺纹 M（ISO 965 / GB/T 197）</option><option value="UN">统一螺纹 UN（ASME B1.1，英制）</option><option value="G">55° 非密封管螺纹 G（ISO 228-1 / GB/T 7307）</option><option value="R">55° 密封管螺纹 R / Rc / Rp（ISO 7-1 / GB/T 7306）</option><option value="NPT">60° 密封管螺纹 NPT / NPSC（ASME B1.20.1 / GB/T 12716）</option><option value="NPTF">干密封管螺纹 NPTF / NPSF（ASME B1.20.3 / GB/T 27944）</option><option value="MJ">航空螺纹 MJ（ISO 5855，公制）</option><option value="UNJ">航空螺纹 UNJ（ASME B1.15 / SAE AS8879，英制）</option><option value="WH">惠氏螺纹 BSW / BSF（BS 84）</option><option value="TR">梯形螺纹 Tr（GB/T 5796 / ISO 2901～2903，30°）</option><option value="B">锯齿形螺纹 B（GB/T 13576 / DIN 513，3°/30°）</option><option value="HA">骨钉螺纹 HA / HB（ISO 5835 / ASTM F543）</option><option value="ACME">梯形螺纹 Acme（ASME B1.5，29°）</option><option value="STUB">短牙 Acme（ASME B1.8）</option></select>
+      <label>螺纹标准</label><select id="ps"><option value="M">公制普通螺纹 M（ISO 965 / GB/T 197）</option><option value="UN">统一螺纹 UN（ASME B1.1，英制）</option><option value="G">55° 非密封管螺纹 G（ISO 228-1 / GB/T 7307）</option><option value="R">55° 密封管螺纹 R / Rc / Rp（ISO 7-1 / GB/T 7306）</option><option value="NPT">60° 密封管螺纹 NPT / NPSC（ASME B1.20.1 / GB/T 12716）</option><option value="NPTF">干密封管螺纹 NPTF / NPSF（ASME B1.20.3 / GB/T 27944）</option><option value="MJ">航空螺纹 MJ（ISO 5855，公制）</option><option value="UNJ">航空螺纹 UNJ（ASME B1.15 / SAE AS8879，英制）</option><option value="WH">惠氏螺纹 BSW / BSF（BS 84）</option><option value="TR">梯形螺纹 Tr（GB/T 5796 / ISO 2901～2903，30°）</option><option value="B">锯齿形螺纹 B（GB/T 13576 / DIN 513，3°/30°）</option><option value="HA">骨钉螺纹 HA / HB（ISO 5835 / ASTM F543）</option><option value="S">小螺纹 S（GB/T 15054 / ISO 1501，0.3～1.4 mm）</option><option value="UNM">统一小螺纹 UNM（ASME B1.10M）</option><option value="ACME">梯形螺纹 Acme（ASME B1.5，29°）</option><option value="STUB">短牙 Acme（ASME B1.8）</option></select>
       <label>规格</label><select id="pz"></select>
       <div id="pcu" style="display:none">
         <label id="pdl">大径 d（mm）</label><input id="pd" type="number" step="any" value="10">
@@ -459,6 +459,7 @@ header{position:relative}
   <h2>版本记录</h2>
   <div class="meta">本页依据 GB/T 192、193、196、197、14791，GB/T 5796、13576、7306、7307，ISO 68-1、965-1、228-1、5835 和 ASTM F543 整理，标准原文不一致时以标准为准。</div>
   <ul>
+    <li><b>2026-11-30 新增五类螺纹</b>：①梯形螺纹 Tr（GB/T 5796.1～.4-2022 = ISO 2901～2903）：外 7e / 8e / 7c / 8c / 9c / 9e、内 7H / 8H / 9H，多线中径公差修正系数，旋合长度；与 ISO 2903-2:2025 样页、F-M-S 资料、DIN 103 外 7e / 内 7H 表共 1229 项核对。②锯齿形螺纹 B（GB/T 13576 / DIN 513-3，3°/30°）：内 H、外 c / e，大径 IT10 / IT9；与 DIN 513 7H / 7e 表 308 项核对。③骨钉 HA / HB（ISO 5835 = ASTM F543）。④Acme 定心 2C～4C（ASME B1.5 第 3 章，MH28 表 8b / 8c 627 项）和附录 D 的 5C、6C（表 D1 342 项）。⑤小螺纹 S（GB/T 15054.2-2018 = ISO 1501，150 项）和统一小螺纹 UNM（ASME B1.10M-2004 表 2，168 项）。各类都接上了成形刀页（锯齿形内螺纹车刀按 3° / 30° 不对称刀尖）。</li>
     <li><b>2026-11-30 桌面浏览器兼容</b>：①去掉了较新的 JavaScript 写法（?? 和 ?.，Chrome 80 以前的内核不认识，整段脚本不运行，下拉框不出选项、3D 不显示），现在 Chrome 64 以上、Safari 12 以上的内核都能运行。②加了 renderer=webkit 标记，360、QQ、搜狗等双核浏览器默认用极速（Chromium）内核打开。③深色模式下下拉列表按深色显示，Windows 上不会白底白字。④页面脚本如果仍出错，底部会出现红色提示条，写明错误和浏览器版本，方便截图反馈。</li>
     <li><b>2026-11-30 统一螺纹按 ASME B1.1-2003 原表全表核对</b>：①逐行读取 2003 版表 2 全部 344 个规格（1A/2A/3A/1B/2B/3B 共 1452 行、7983 个数值）和表 D-1 全部 120 行（1200 个数值），与页面逐项对比，现在全部一致。②为此改正了圆整做法：1A、3A 中径公差先四舍五入到 0.0001，2A 用表中 6 位小数的公差，中径最小值 = 中径最大值 − 公差后再四舍五入（12-24 3A 0.1863、1-8 2A 0.9101 等）。③改正 3 个 2B 小径（原来取自厂商转载的 1989 版数值）：10-24 最大值 0.156 → 0.155、7/8-14 最大值 0.814 → 0.813、1 3/4-5 1.534 / 1.568 → 1.533 / 1.567（2003、2019 两版一致）。④现行 ASME B1.1-2024 前言：UNR 小径最大值的 2hs 由 1.19078493P 改为 1.22686932P，页面 UNR 小径改按 2024 版，并列出 2003 / 2019 版的值；前言还称改正了表 2A 的 6 个中径最小值（未列明哪 6 个），2019 版与公式不同的 1 3/16-28 3A 中径最小值（1.1612）按 2003 版 / 公式取 1.1613。</li>
     <li><b>2026-11-29 改正：统一螺纹按 ASME B1.1-2003 / 2019 原表逐项核对</b>：找到 ASME B1.1-2003 全文（含表 2、表 D-1、附录 E）和 2019 版全文，直接核对原表。①上一条按 eFunda（1989 版）加的 77 个“表值”大多是旧值（2019 版附录 E 表 E-1、E-2 把它们列为 2003 年前的旧值），其中 3 1/2-14、3 1/2-18、3 3/4-10、3 3/4-14、3 3/4-18 UNS 2A 的中径最小值误取了 UNR 小径（差 0.025～0.047 in），这 5 行在 22:40 发布的版本里显示错误，已全部删除。②从原表反推出表值的算法：中径公差三项各自圆整到 0.000001 再相加（表中印的 6 位小数）、正好半个末位时舍去，UNS 一律按 9P，UNR 小径 = 大径最大值 − 1.190785P，3B 小径最大值一次圆整。这样改正了 1-8 2A 中径最小值（0.9100 → 0.9101）、1 1/2-14 与 4-14 UNS 的允许量等。③核对结果：2003 版表 D-1 全部 120 行 1200 个数值、表 2 抽查 33 行，2019 版表 2A/2B 72 行和表 D-1 25 行，全部一致；公式对不上而直接取表值的只剩 3 处（1 3/16-28 3A 中径、10-48 2B 和 1/2-12 3B 小径）。④内螺纹小径与原表一致，去掉“可能差 0.001 in”的提示。⑤现行版是 ASME B1.1-2024（2024-06-28 发布），表的编排与 2019 版相同。</li>
@@ -1212,7 +1213,7 @@ const PCLS = {
   NPT: { ext: [['NPT', 'NPT 圆锥外螺纹']], int: [['NPT', 'NPT 圆锥内螺纹'], ['NPSC', 'NPSC 管接头圆柱内螺纹']] },
   NPTF: { ext: [['NPTF', 'NPTF 干密封圆锥外螺纹']], int: [['NPTF', 'NPTF 干密封圆锥内螺纹'], ['NPSF', 'NPSF 燃油圆柱内螺纹']] }
 };
-const NEWS = ['MJ', 'UNJ', 'WH', 'TR', 'B', 'HA', 'ACME', 'STUB'], isNew = std => NEWS.includes(std);
+const NEWS = ['MJ', 'UNJ', 'WH', 'TR', 'B', 'HA', 'S', 'UNM', 'ACME', 'STUB'], isNew = std => NEWS.includes(std);
 const CLS2 = {
   MJ: { ext: [['4h6h', '4h6h（ISO 5855-2 表 2）']], int: [['', '按 ISO 5855-2 表 2（D ≤ 5 为 4H6H，D ≥ 6 为 4H5H）'], ['4H5H', '4H5H'], ['4H6H', '4H6H']] },
   UNJ: { ext: [['3A', '3A']], int: [['3B', '3B']] },
@@ -1220,6 +1221,8 @@ const CLS2 = {
   TR: { ext: [['7e', '7e（中等精度，N 旋合）'], ['8e', '8e（中等精度，L 旋合）'], ['8c', '8c（粗糙，N 旋合）'], ['9c', '9c（粗糙，L 旋合）'], ['7c', '7c'], ['9e', '9e']], int: [['7H', '7H（中等精度，N 旋合）'], ['8H', '8H（中等 L / 粗糙 N）'], ['9H', '9H（粗糙，L 旋合）']] },
   B: { ext: [['7e', '7e'], ['8e', '8e'], ['7c', '7c'], ['8c', '8c'], ['9c', '9c'], ['9e', '9e']], int: [['7H', '7H'], ['8H', '8H'], ['9H', '9H']] },
   HA: { ext: [['', 'ISO 5835 / ASTM F543（只有一种公差）']], int: [['', '骨钉只有外螺纹']] },
+  S: { ext: [['5h3', '5h3（外螺纹只有一种）']], int: [['4H5', '4H5（优选）'], ['4H6', '4H6'], ['3G5', '3G5'], ['3G6', '3G6']] },
+  UNM: { ext: [['', 'B1.10M（只有一种公差）']], int: [['', 'B1.10M（只有一种公差）']] },
   ACME: { ext: [['2G', '2G 通用'], ['3G', '3G 通用'], ['4G', '4G 通用'], ['2C', '2C 定心'], ['3C', '3C 定心'], ['4C', '4C 定心'], ['5C', '5C 定心（附录 D，不推荐新设计）'], ['6C', '6C 定心（附录 D，不推荐新设计）']], int: [['2G', '2G 通用'], ['3G', '3G 通用'], ['4G', '4G 通用'], ['2C', '2C 定心'], ['3C', '3C 定心'], ['4C', '4C 定心'], ['5C', '5C 定心（附录 D，不推荐新设计）'], ['6C', '6C 定心（附录 D，不推荐新设计）']] },
   STUB: { ext: [['2G', '2G（B1.8 只有一种公差）']], int: [['2G', '2G（B1.8 只有一种公差）']] }
 };
@@ -1231,10 +1234,11 @@ function fillNew(std) {
   else if (std === 'UNJ') { h = ['UNC', 'UNF', 'UNEF'].map(k => og(k.replace('UN', 'UNJ'), ULIST.filter(o => o.ser === k).map(o => op(o.v, o.t.replace(/UN(C|F|EF)$/, 'UNJ$1'))))).join(''); dv = '0.25-28'; }
   else if (std === 'WH') { h = ['BSW', 'BSF'].map(k => og(k === 'BSW' ? 'BSW 粗牙' : 'BSF 细牙', TS.WHIT[k].map(q => op(k + '|' + q.nm, q.nm + ' ' + k + '（' + q.n + ' 牙/in）')))).join(''); dv = 'BSW|1/2'; }
   else if (std === 'TR') { h = [1, 2, 3].map(k => og(['', '第一系列（优先）', '第二系列', '第三系列（新设计不宜选用）'][k], TS.TR_SER.filter(r => r[1] === k).map(r => r.slice(2).map(P => op(r[0] + '|' + P, 'Tr' + r[0] + '×' + P + (TS.trPref(r[0]) === P ? '（优选螺距）' : ''))).join('')))).join(''); dv = '40|7'; }
+  else if (std === 'S' || std === 'UNM') { h = [1, 2].map(k => og(k === 1 ? '第一系列（优先）' : '第二系列', [TS.MINI.filter(r => r[2] === k).map(r => op(String(r[0]), (std === 'S' ? 'S' + r[0] : r[0].toFixed(2) + ' UNM') + '（P' + r[1] + '）')).join('')])).join(''); dv = '0.8'; }
   else if (std === 'HA') { h = ['HA', 'HB'].map(t => og(t === 'HA' ? 'HA 皮质骨（浅牙，35°/3°）' : 'HB 松质骨（深牙，25°/5°）', [Object.keys(TS.BONE[t]).map(k => op(t + '|' + k, t + ' ' + k + '（P' + TS.BONE[t][k][4] + '）')).join('')])).join(''); dv = 'HA|4.5'; }
   else if (std === 'B') { h = [1, 2].map(k => og(['', '第一系列（优先）', '第二系列'][k], [TS.BT_SER.filter(r => r[1] === k).map(r => r.slice(2).map(P => op(r[0] + '|' + P, 'B' + r[0] + '×' + P)).join('')).join('')])).join(''); dv = '40|7'; }
   else { h = TS.ACMES.map(q => op(q.D + '-' + q.n, q.nm + '-' + q.n + (std === 'STUB' ? ' Stub Acme' : ' Acme'))).join(''); dv = '1-5'; }
-  const cu = std !== 'WH' && std !== 'HA';
+  const cu = std !== 'WH' && std !== 'HA' && std !== 'S' && std !== 'UNM';
   $('pz').innerHTML = h + (cu ? '<option value="c">自定义（任意大径、螺距）</option>' : ''); $('pz').value = dv;
   const met = std === 'MJ' || std === 'TR' || std === 'B';
   $('pdl').textContent = met ? '大径 d（mm）' : '大径 D（in）'; $('ppl').textContent = met ? '螺距 P（mm）' : '每英寸牙数 n（tpi）';
@@ -1273,6 +1277,7 @@ function readSpec() {
     const o = { std, cls: $('pc').value, n: +$('pn').value, hand: $('ph').value, LE: +$('plei').value || 0, nw: true };
     if (std === 'WH') { const [ser, size] = z.split('|'); return Object.assign(o, { ser, size }); }
     if (std === 'HA') { const [type, size] = z.split('|'); return Object.assign(o, { type, size }); }
+    if (std === 'S' || std === 'UNM') return Object.assign(o, { d: +z });
     if (z === 'c') { if (std === 'MJ' || std === 'TR' || std === 'B') { o.d = +$('pd').value; o.P = +$('pp').value; } else { o.d = +$('pd').value; o.tpi = +$('pp').value; } }
     else if (std === 'MJ') { const [d, P] = z.split('x').map(Number); o.d = d; o.P = P; }
     else if (std === 'TR' || std === 'B') { const [d, P] = z.split('|').map(Number); o.d = d; o.P = P; }
@@ -1513,6 +1518,7 @@ function calcNew(S) {
     if (S.std === 'MJ') R = TS.mj({ d: S.d, P: S.P, side, cls: S.cls || undefined });
     else if (S.std === 'UNJ') R = TS.unj({ D: S.d, tpi: S.tpi, cls: side === 'ext' ? '3A' : '3B', LE: S.LE });
     else if (S.std === 'WH') R = TS.whit({ ser: S.ser, size: S.size, side, cls: S.cls, LE: S.LE });
+    else if (S.std === 'S' || S.std === 'UNM') R = TS.mini({ std: S.std, d: S.d, side, cls: S.cls });
     else if (S.std === 'HA') { if (side === 'int') throw new Error('ISO 5835 / ASTM F543 只规定骨钉（外螺纹）；骨上的螺孔由配套丝锥攻出，没有内螺纹公差。'); R = TS.bone({ type: S.type, size: S.size }); }
     else if (S.std === 'B') R = TS.buttress({ d: S.d, P: S.P, side, cls: S.cls, n: S.n });
     else if (S.std === 'TR') R = TS.trap({ d: S.d, P: S.P, side, cls: S.cls, n: S.n });
@@ -1579,6 +1585,29 @@ function calcNew(S) {
       inRow('大径', 'D', '', R.Dmin, '只规定最小值'); inRow('中径', 'D₂', R.D2max, R.D2min, f4(R.TD2));
       inRow('小径', 'D₁', R.D1max, R.D1min, f4(R.TD1), '0.2p + ' + (R.n >= 26 ? '0.004' : R.n >= 22 ? '0.005' : '0.007') + ' in');
     }
+  } else if (S.std === 'S' || S.std === 'UNM') {
+    const unm = R.std === 'UNM', um = v => v + ' µm', P = R.P, tt = v => f3(v) + ' mm';
+    name = (unm ? R.d.toFixed(2) + ' UNM' : 'S' + R.d + (S.hand === 'L' ? 'LH' : '') + '-' + R.cls) + (unm && S.hand === 'L' ? ' LH' : '') + (S.n > 1 ? '（' + S.n + ' 线）' : '');
+    g(unm ? '基本尺寸（ASME B1.10M-2004 表 1；60° 牙型，基本牙高 0.48P）' : '基本尺寸（GB/T 15054.1-2018 = ISO 1501:2009；60° 牙型，基本牙高 H₁ = 0.48P）');
+    mmRow('公称直径 / 螺距', 'd / P', R.d, '', '', 'P = ' + P + ' mm，' + ['', '第一', '第二'][R.ser] + '系列');
+    mmRow('中径', 'd₂ = D₂', R.d2, '', '', 'd − 0.649519P');
+    mmRow('内螺纹小径', 'D₁', R.D1, '', '', 'd − 0.96P');
+    mmRow('外螺纹小径', 'd₃', R.d3, '', '', unm ? 'd − 1.145182P（设计牙型）' : 'd − 1.12P（牙底圆弧约 0.2P）');
+    if (unm) mmRow('内螺纹大径（设计）', 'D', R.Dmaj, '', '', 'd + 0.072169P');
+    if (ext) {
+      g(unm ? '外螺纹极限尺寸（B1.10M 表 2；公差按表 6 公式）' : '外螺纹 5h3 极限尺寸（GB/T 15054.2 / ISO 1501 表 6：大径 3 级、中径 5 级、小径 4 级，基本偏差 h = 0）');
+      mmRow('大径', 'd', R.dmax, R.dmin, unm ? tt(R.T.Td) : 'Td = ' + um(R.Td), unm ? '0.12P + 0.006' : '');
+      mmRow('中径', 'd₂', R.d2max, R.d2min, unm ? tt(R.T.Td2) : 'Td₂ = ' + um(R.Td2), unm ? '0.08P + 0.008' : '');
+      mmRow('小径', 'd₃', R.d3max, R.d3min, unm ? tt(R.T.Td3) : 'Td₃ = ' + um(R.Td3), unm ? '0.16P + 0.008（用于刀具设计）' : '通常不要求检验 d₃（ISO 1501）');
+    } else {
+      g(unm ? '内螺纹极限尺寸（B1.10M 表 2；公差按表 6 公式）' : '内螺纹 ' + R.cls + ' 极限尺寸（GB/T 15054.2 / ISO 1501' + (R.EI ? '；G 的基本偏差 EI = +' + R.EI + ' µm，用于大径和中径' : '') + '）');
+      if (unm) mmRow('大径', 'D', R.Dmax, R.Dmin, tt(R.T.TD), '0.168P + 0.008（用于刀具设计）');
+      else mmRow('大径', 'D', '', R.Dmin, '', '只规定最小值');
+      mmRow('中径', 'D₂', R.D2max, R.D2min, unm ? tt(R.T.TD2) : 'TD₂ = ' + um(R.TD2), unm ? '0.08P + 0.008' : '');
+      mmRow('小径', 'D₁', R.D1max, R.D1min, unm ? tt(R.T.TD1) : 'TD₁ = ' + um(R.TD1), unm ? '0.32P + 0.012' : '');
+    }
+    notes.push(unm ? '已与 ASME B1.10M-2004 表 2（Thread Check 转载）14 个规格全部 168 项核对，一致（该页 0.40 UNM 内螺纹中径最小值印成 0.355，应为 0.335）。B1.10M 早期版本（1997）内螺纹大径、小径公差与 2004 版不同，本页按 2004 版。'
+      : '公差值取自 ISO 1501:2009 表 4、表 6（样页，P 0.08～0.225），P 0.25、0.3 由 GB/T 15054.2-2018 极限尺寸表反推；已与 GB/T 15054.2 极限尺寸表中可查到的行和基本尺寸表共 150 项核对，一致。小螺纹 S 与统一小螺纹 UNM 规格、牙型相同，但公差制度不同。');
   } else if (S.std === 'HA') {
     const hb = R.std === 'HB';
     name = R.std + ' ' + R.size + (S.n > 1 ? '（' + S.n + ' 线）' : '') + (S.hand === 'L' ? ' LH' : '');
@@ -1684,7 +1713,7 @@ function calcNew(S) {
   }
   $('pout').innerHTML = '<caption style="text-align:left;font-weight:700;padding:4px 0 8px">' + name + '</caption>' + head + rows.join('');
   cur.name = name; $('pw').innerHTML = (R.W || []).join('<br>'); $('pnote').innerHTML = notes.join('<br>');
-  if (S.std === 'MJ' || S.std === 'UNJ') drawPar(cur); else if (S.std === 'WH') drawPipe(cur); else if (S.std === 'TR' || S.std === 'B') drawTr(cur); else if (S.std === 'HA') drawBone(cur); else drawAcme(cur);
+  if (S.std === 'MJ' || S.std === 'UNJ') drawPar(cur); else if (S.std === 'WH') drawPipe(cur); else if (S.std === 'S' || S.std === 'UNM') drawMini(cur); else if (S.std === 'TR' || S.std === 'B') drawTr(cur); else if (S.std === 'HA') drawBone(cur); else drawAcme(cur);
   $('mdt').value = 0;
 }
 function drawTr(C) {
@@ -1730,6 +1759,26 @@ function drawBone(C) {
   tx(svg, 0, -h * sc / 2 - 6, `${C.std} ${C.size}：α ${C.al}°（朝钉尖） / β ${C.be}°（朝钉头），P ${C.P}，r₄ ${C.r4}，r₅ ${C.r5}`, { fs: 5.5 });
   tx(svg, 108, h * sc / 2 + 14, '钉尖方向 →', { fs: 5, a: 'end', fill: 'var(--muted)' });
   $('fparcap').textContent = '轴向截面理论牙型（公称尺寸，真实比例），螺钉材料在下方，钉尖在右。' + (f < 1 ? '公称圆弧在牙底放不下，图中按比例缩小后两段圆弧相接。' : '');
+}
+function drawMini(C) {
+  // 基本牙型：60°，中径线 y = 0；外螺纹牙顶 (d − d₂)/2、牙底 (d₃ − d₂)/2；内螺纹牙顶 (D₁ − d₂)/2、牙底按 H/8 平顶（UNM 按设计大径）
+  const svg = $('fpar'); svg.innerHTML = ''; const P = C.P, t = Math.tan(30 * Math.PI / 180), sc = 100 / P, ext = C.side === 'ext';
+  const yc = (C.d - C.d2) / 2, yr = (C.d3 - C.d2) / 2, yiC = (C.D1 - C.d2) / 2, yiR = ((C.Dmaj || C.d) - C.d2) / 2;
+  const bas = x => { let m = -Infinity; for (let k = -2; k <= 2; k++) { const u = Math.abs(x - Math.round(x / P) * P - k * P); m = Math.max(m, (P / 4 - u) / t); } return m; };
+  const r = yr + 0.4330127 * P;   // 外螺纹牙底整圆弧半径（与两侧牙侧相切）
+  const yo = x => { const u = Math.abs(x - P / 2 - Math.round((x - P / 2) / P) * P), yb = yr + r - Math.sqrt(Math.max(0, r * r - u * u)); return Math.min(yc, Math.max(u <= r * 0.8660254 ? yb : -1e9, bas(x))); };
+  const yi = x => Math.min(yiR, Math.max(yiC, bas(x)));
+  const po = [], pi = [];
+  for (let i = 0; i <= 660; i++) { const x = -1.1 * P + i * 2.2 * P / 660; po.push([x * sc, -yo(x) * sc]); pi.push([x * sc, -yi(x) * sc]); }
+  const ln = a => a.map(q => q[0].toFixed(2) + ',' + q[1].toFixed(2)).join(' '), yb = Math.max(yc, yiR) * sc + 14;
+  mk('polygon', { points: ln(po) + ` 110,${yb} -110,${yb}`, fill: 'var(--steel)', opacity: ext ? 0.6 : 0.25 }, svg);
+  mk('polygon', { points: ln(pi) + ` 110,${-yb} -110,${-yb}`, fill: 'var(--gear2)', opacity: ext ? 0.25 : 0.6 }, svg);
+  mk('polyline', { points: ln(ext ? po : pi), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 1.2 }, svg);
+  mk('polyline', { points: ln(ext ? pi : po), fill: 'none', stroke: 'var(--muted)', 'stroke-width': 0.6 }, svg);
+  mk('line', { x1: -110, x2: 110, y1: 0, y2: 0, stroke: 'var(--green)', 'stroke-width': 0.4, 'stroke-dasharray': '1 2' }, svg);
+  tx(svg, -108, -2, '中径线', { fs: 5, a: 'start', fill: 'var(--green)' });
+  tx(svg, 0, -yb - 4, `60°，P ${P}，H₁ = 0.48P，外螺纹牙底圆弧约 ${f3(r)} mm（${(r / P).toFixed(3)}P）`, { fs: 5.5 });
+  $('fparcap').textContent = '轴向截面基本 / 设计牙型，真实比例；下方外螺纹、上方内螺纹，' + (ext ? '当前为外螺纹（红线）。' : '当前为内螺纹（红线）。') + '小螺纹的内螺纹小径比普通螺纹大（d − 0.96P），牙较浅。';
 }
 function drawAcme(C) {
   const svg = $('fpar'); svg.innerHTML = ''; const P = C.P, b = 14.5 * Math.PI / 180, tb = Math.tan(b), h = C.h, sc = 100 / P, ext = C.side === 'ext';
@@ -1807,6 +1856,11 @@ function extProfile(C) {
     const P = C.P * IN, b = 27.5, H = P / (2 * TB(b)), h = 2 * H / 3, sb = Math.sin(b * Math.PI / 180), r = (H / 6) * sb / (1 - sb), d = C.D * IN;
     return { tp: 'cu', d, P, dr: d - 2 * h, a1: b, a2: b, e: 2 * (H / 6) * TB(b), r1: r, r2: r, rc: r, note: `惠氏 55° 圆弧牙型（BS 84）：按“自定义牙型”带入，牙侧角 27.5°，牙顶、牙底圆弧 r = ${f3(r)} mm（0.1373P），车刀连牙顶一起成形。` };
   }
+  if (st === 'S' || st === 'UNM') {
+    const P = C.P, d = C.d, d2t = (C.d2max + C.d2min) / 2, d3t = (C.d3max + C.d3min) / 2, e = P / 2 - (d - d2t) * TB(30), r = ((d3t - d2t) / 2 + 0.4330127 * P) * 0.999;
+    return { tp: 'cu', d, P, dr: d3t, a1: 30, a2: 30, e, r1: r, r2: r, rc: 0,
+      note: `${st === 'UNM' ? 'UNM' : '小螺纹 S'} 60° 牙型：按“自定义牙型”带入，中径取公差带中值 ${f3(d2t)} mm，牙底径取小径公差带中值 ${f3(d3t)} mm，牙底按与两侧牙侧相切的整圆弧 R = ${f3(r)} mm，牙顶宽（大径处）${f3(e)} mm。` };
+  }
   if (st === 'HA') {
     return { tp: C.std === 'HB' ? 'hb' : 'ha', sz: C.size, d: C.d, P: C.P, note: `${C.std} ${C.size} 骨钉牙型：按首页“${C.std === 'HB' ? '骨钉 HB 松质骨螺纹' : '骨钉 HA 皮质骨螺纹'}”带入（ISO 5835 公称牙型：α ${C.al}°、β ${C.be}°、r₄ ${C.r4}、r₅ ${C.r5}、e ${C.e}），芯径按公称值 ${C.d5max} mm；公差 d₅ 0 / −${C.Td5.toFixed(2)}、牙型偏差 ≤ ${C.prof.toFixed(3)} mm。` };
   }
@@ -1866,6 +1920,10 @@ function intForm(C) {
   if (st === 'WH') {
     const P = C.P * IN, b = 27.5, H = P / (2 * TB(b)), sb = Math.sin(b * Math.PI / 180), r = (H / 6) * sb / (1 - sb);
     return { mode: 'arc', b, P, H, r, D2: C.D2 * IN, D2min: C.D2min * IN, D2max: C.D2max * IN, D1min: C.D1min * IN, Dmin: C.Dmin * IN, note: '按 1 in = 25.4 mm 换算' };
+  }
+  if (st === 'S' || st === 'UNM') {
+    const P = C.P;
+    return { mode: 'iso', b: 30, P, H: 0.8660254 * P, D2: C.D2, D2min: C.D2min, D2max: C.D2max, D1min: C.D1min, Dmin: C.Dmin, note: (st === 'UNM' ? 'UNM' : '小螺纹 S') + ' 内螺纹：牙底只要求不进到基本牙型里面' };
   }
   if (st === 'B') {
     const P = C.P;
