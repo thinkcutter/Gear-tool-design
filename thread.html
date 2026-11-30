@@ -111,7 +111,7 @@ header{position:relative}
 <div class="pane" id="p-par">
 <section class="card" id="cpar">
   <h2>螺纹参数（内、外螺纹极限尺寸）</h2>
-  <div class="meta">公制普通螺纹按 ISO 965-1 / -2（GB/T 197、GB/T 15756）；统一螺纹 UNC / UNF / UNEF / UN / UNS 按 ASME B1.1；管螺纹 G、R / Rc / Rp、NPT / NPSC、NPTF / NPSF；航空 MJ、UNJ；惠氏 BSW / BSF；Acme、短牙 Acme</div>
+  <div class="meta">公制普通螺纹按 ISO 965-1 / -2（GB/T 197、GB/T 15756）；统一螺纹 UNC / UNF / UNEF / UN / UNS 按 ASME B1.1；管螺纹 G、R / Rc / Rp、NPT / NPSC、NPTF / NPSF；航空 MJ、UNJ；惠氏 BSW / BSF；梯形 Tr（GB/T 5796）；Acme、短牙 Acme</div>
   <div class="play">
     <div>
       <svg class="fig" id="fpar" viewBox="-110 -64 220 128"></svg>
@@ -119,7 +119,7 @@ header{position:relative}
       <svg class="fig" id="fpar2" viewBox="-100 -4 200 98" style="display:none"></svg>
     </div>
     <div class="ctl">
-      <label>螺纹标准</label><select id="ps"><option value="M">公制普通螺纹 M（ISO 965 / GB/T 197）</option><option value="UN">统一螺纹 UN（ASME B1.1，英制）</option><option value="G">55° 非密封管螺纹 G（ISO 228-1 / GB/T 7307）</option><option value="R">55° 密封管螺纹 R / Rc / Rp（ISO 7-1 / GB/T 7306）</option><option value="NPT">60° 密封管螺纹 NPT / NPSC（ASME B1.20.1 / GB/T 12716）</option><option value="NPTF">干密封管螺纹 NPTF / NPSF（ASME B1.20.3 / GB/T 27944）</option><option value="MJ">航空螺纹 MJ（ISO 5855，公制）</option><option value="UNJ">航空螺纹 UNJ（ASME B1.15 / SAE AS8879，英制）</option><option value="WH">惠氏螺纹 BSW / BSF（BS 84）</option><option value="ACME">梯形螺纹 Acme（ASME B1.5，29°）</option><option value="STUB">短牙 Acme（ASME B1.8）</option></select>
+      <label>螺纹标准</label><select id="ps"><option value="M">公制普通螺纹 M（ISO 965 / GB/T 197）</option><option value="UN">统一螺纹 UN（ASME B1.1，英制）</option><option value="G">55° 非密封管螺纹 G（ISO 228-1 / GB/T 7307）</option><option value="R">55° 密封管螺纹 R / Rc / Rp（ISO 7-1 / GB/T 7306）</option><option value="NPT">60° 密封管螺纹 NPT / NPSC（ASME B1.20.1 / GB/T 12716）</option><option value="NPTF">干密封管螺纹 NPTF / NPSF（ASME B1.20.3 / GB/T 27944）</option><option value="MJ">航空螺纹 MJ（ISO 5855，公制）</option><option value="UNJ">航空螺纹 UNJ（ASME B1.15 / SAE AS8879，英制）</option><option value="WH">惠氏螺纹 BSW / BSF（BS 84）</option><option value="TR">梯形螺纹 Tr（GB/T 5796 / ISO 2901～2903，30°）</option><option value="ACME">梯形螺纹 Acme（ASME B1.5，29°）</option><option value="STUB">短牙 Acme（ASME B1.8）</option></select>
       <label>规格</label><select id="pz"></select>
       <div id="pcu" style="display:none">
         <label id="pdl">大径 d（mm）</label><input id="pd" type="number" step="any" value="10">
@@ -1212,11 +1212,12 @@ const PCLS = {
   NPT: { ext: [['NPT', 'NPT 圆锥外螺纹']], int: [['NPT', 'NPT 圆锥内螺纹'], ['NPSC', 'NPSC 管接头圆柱内螺纹']] },
   NPTF: { ext: [['NPTF', 'NPTF 干密封圆锥外螺纹']], int: [['NPTF', 'NPTF 干密封圆锥内螺纹'], ['NPSF', 'NPSF 燃油圆柱内螺纹']] }
 };
-const NEWS = ['MJ', 'UNJ', 'WH', 'ACME', 'STUB'], isNew = std => NEWS.includes(std);
+const NEWS = ['MJ', 'UNJ', 'WH', 'TR', 'ACME', 'STUB'], isNew = std => NEWS.includes(std);
 const CLS2 = {
   MJ: { ext: [['4h6h', '4h6h（ISO 5855-2 表 2）']], int: [['', '按 ISO 5855-2 表 2（D ≤ 5 为 4H6H，D ≥ 6 为 4H5H）'], ['4H5H', '4H5H'], ['4H6H', '4H6H']] },
   UNJ: { ext: [['3A', '3A']], int: [['3B', '3B']] },
   WH: { ext: [['medium', '中等级 Medium'], ['close', '精密级 Close'], ['free', '松级 Free']], int: [['medium', '中等级 Medium'], ['normal', '普通级 Normal']] },
+  TR: { ext: [['7e', '7e（中等精度，N 旋合）'], ['8e', '8e（中等精度，L 旋合）'], ['8c', '8c（粗糙，N 旋合）'], ['9c', '9c（粗糙，L 旋合）'], ['7c', '7c'], ['9e', '9e']], int: [['7H', '7H（中等精度，N 旋合）'], ['8H', '8H（中等 L / 粗糙 N）'], ['9H', '9H（粗糙，L 旋合）']] },
   ACME: { ext: [['2G', '2G'], ['3G', '3G'], ['4G', '4G']], int: [['2G', '2G'], ['3G', '3G'], ['4G', '4G']] },
   STUB: { ext: [['2G', '2G（B1.8 只有一种公差）']], int: [['2G', '2G（B1.8 只有一种公差）']] }
 };
@@ -1227,12 +1228,13 @@ function fillNew(std) {
   if (std === 'MJ') { h = TS.MJ_LIST.map(([d, P]) => op(d + 'x' + P, 'MJ' + d + '×' + P)).join(''); dv = '10x1.25'; }
   else if (std === 'UNJ') { h = ['UNC', 'UNF', 'UNEF'].map(k => og(k.replace('UN', 'UNJ'), ULIST.filter(o => o.ser === k).map(o => op(o.v, o.t.replace(/UN(C|F|EF)$/, 'UNJ$1'))))).join(''); dv = '0.25-28'; }
   else if (std === 'WH') { h = ['BSW', 'BSF'].map(k => og(k === 'BSW' ? 'BSW 粗牙' : 'BSF 细牙', TS.WHIT[k].map(q => op(k + '|' + q.nm, q.nm + ' ' + k + '（' + q.n + ' 牙/in）')))).join(''); dv = 'BSW|1/2'; }
+  else if (std === 'TR') { h = [1, 2, 3].map(k => og(['', '第一系列（优先）', '第二系列', '第三系列（新设计不宜选用）'][k], TS.TR_SER.filter(r => r[1] === k).map(r => r.slice(2).map(P => op(r[0] + '|' + P, 'Tr' + r[0] + '×' + P + (TS.trPref(r[0]) === P ? '（优选螺距）' : ''))).join('')))).join(''); dv = '40|7'; }
   else { h = TS.ACMES.map(q => op(q.D + '-' + q.n, q.nm + '-' + q.n + (std === 'STUB' ? ' Stub Acme' : ' Acme'))).join(''); dv = '1-5'; }
   const cu = std !== 'WH';
   $('pz').innerHTML = h + (cu ? '<option value="c">自定义（任意大径、螺距）</option>' : ''); $('pz').value = dv;
-  const met = std === 'MJ';
+  const met = std === 'MJ' || std === 'TR';
   $('pdl').textContent = met ? '大径 d（mm）' : '大径 D（in）'; $('ppl').textContent = met ? '螺距 P（mm）' : '每英寸牙数 n（tpi）';
-  $('pd').value = met ? 10 : 1; $('pp').value = met ? 1.25 : 5;
+  $('pd').value = std === 'TR' ? 40 : met ? 10 : 1; $('pp').value = std === 'TR' ? 7 : met ? 1.25 : 5;
   $('ple').style.display = std === 'UNJ' || std === 'WH' ? '' : 'none';
   fillCls();
 }
@@ -1266,8 +1268,9 @@ function readSpec() {
   if (isNew(std)) {
     const o = { std, cls: $('pc').value, n: +$('pn').value, hand: $('ph').value, LE: +$('plei').value || 0, nw: true };
     if (std === 'WH') { const [ser, size] = z.split('|'); return Object.assign(o, { ser, size }); }
-    if (z === 'c') { if (std === 'MJ') { o.d = +$('pd').value; o.P = +$('pp').value; } else { o.d = +$('pd').value; o.tpi = +$('pp').value; } }
+    if (z === 'c') { if (std === 'MJ' || std === 'TR') { o.d = +$('pd').value; o.P = +$('pp').value; } else { o.d = +$('pd').value; o.tpi = +$('pp').value; } }
     else if (std === 'MJ') { const [d, P] = z.split('x').map(Number); o.d = d; o.P = P; }
+    else if (std === 'TR') { const [d, P] = z.split('|').map(Number); o.d = d; o.P = P; }
     else { const [D, n] = z.split('-').map(Number); o.d = D; o.tpi = n; }
     return o;
   }
@@ -1505,6 +1508,7 @@ function calcNew(S) {
     if (S.std === 'MJ') R = TS.mj({ d: S.d, P: S.P, side, cls: S.cls || undefined });
     else if (S.std === 'UNJ') R = TS.unj({ D: S.d, tpi: S.tpi, cls: side === 'ext' ? '3A' : '3B', LE: S.LE });
     else if (S.std === 'WH') R = TS.whit({ ser: S.ser, size: S.size, side, cls: S.cls, LE: S.LE });
+    else if (S.std === 'TR') R = TS.trap({ d: S.d, P: S.P, side, cls: S.cls, n: S.n });
     else R = TS.acme({ D: S.d, tpi: S.tpi, side, cls: S.cls, stub: S.std === 'STUB' });
   } catch (e) { $('pw').textContent = e.message; $('pout').innerHTML = ''; $('fpar').innerHTML = ''; cur = null; return; }
   cur = Object.assign({ S: Object.assign({}, S, S.std === 'UNJ' ? { d: S.d } : {}), side }, R);
@@ -1567,6 +1571,31 @@ function calcNew(S) {
       inRow('大径', 'D', '', R.Dmin, '只规定最小值'); inRow('中径', 'D₂', R.D2max, R.D2min, f4(R.TD2));
       inRow('小径', 'D₁', R.D1max, R.D1min, f4(R.TD1), '0.2p + ' + (R.n >= 26 ? '0.004' : R.n >= 22 ? '0.005' : '0.007') + ' in');
     }
+  } else if (S.std === 'TR') {
+    const P = R.P, um = v => v + ' µm';
+    name = 'Tr' + R.d + '×' + (R.n > 1 ? R.Ph + 'P' + P : P) + '-' + R.cls + (S.hand === 'L' ? '-LH' : '');
+    g('基本尺寸（GB/T 5796.1 / 5796.3 = ISO 2901 / 2904；牙型角 30°，牙顶间隙 a<sub>c</sub> = ' + R.ac + ' mm）');
+    mmRow('公称直径 / 螺距', 'd / P', R.d, '', '', 'P = ' + P + ' mm' + (R.n > 1 ? '，导程 Ph = ' + R.Ph + ' mm（' + R.n + ' 线）' : '') + (R.std2 ? '，' + ['', '第一', '第二', '第三'][R.ser] + '系列' + (R.pref ? '，优选螺距' : '') : ''));
+    mmRow('中径', 'd₂ = D₂', R.d2, '', '', 'd − 0.5P');
+    mmRow('外螺纹小径', 'd₃', R.d3, '', '', 'd − 2h₃，h₃ = 0.5P + a<sub>c</sub> = ' + f3(R.h3));
+    mmRow('内螺纹大径', 'D₄', R.D4, '', '', 'd + 2a<sub>c</sub>');
+    mmRow('内螺纹小径', 'D₁', R.D1, '', '', 'd − P（基本牙高 H₁ = 0.5P）');
+    mmRow('外螺纹牙顶圆角', 'R₁', R.R1max, '', '', '≤ 0.5a<sub>c</sub>，只规定最大值'); mmRow('牙底圆角', 'R₂', R.R2max, '', '', '≤ a<sub>c</sub>，只规定最大值');
+    const st = R.src === 'table' ? '' : '（公式估算）';
+    if (ext) {
+      g('外螺纹 ' + R.cls + ' 极限尺寸（GB/T 5796.4 = ISO 2903；中径基本偏差 es = ' + R.es + ' µm，直径段 ' + R.rng[0] + '～' + R.rng[1] + ' mm）');
+      mmRow('大径', 'd', R.dmax, R.dmin, 'Td = ' + um(R.Td), '公差带 4h，与中径的公差带无关');
+      mmRow('中径', 'd₂', R.d2max, R.d2min, 'Td₂ = ' + um(R.Td2) + st, R.n > 1 ? R.n + ' 线：单线 ' + R.Td2s + ' µm × ' + R.fm : '');
+      mmRow('小径', 'd₃', R.d3max, R.d3min, 'Td₃ = ' + um(R.Td3) + st, '公差等级与中径相同；Td₃ 已含 |es|（标准表值）' + (R.n > 1 ? '；多线螺纹与单线相同' : ''));
+    } else {
+      g('内螺纹 ' + R.cls + ' 极限尺寸（GB/T 5796.4 = ISO 2903；中径基本偏差 EI = 0，直径段 ' + R.rng[0] + '～' + R.rng[1] + ' mm）');
+      mmRow('大径', 'D₄', '', R.D4min, '', '只规定最小值');
+      mmRow('中径', 'D₂', R.D2max, R.D2min, 'TD₂ = ' + um(R.TD2) + st, R.n > 1 ? R.n + ' 线：单线 ' + R.TD2s + ' µm × ' + R.fm : '');
+      mmRow('小径', 'D₁', R.D1max, R.D1min, 'TD₁ = ' + um(R.TD1), '4H，与中径的公差带无关');
+    }
+    if (R.N) rows.push(`<tr><td colspan="6" class="hint" style="white-space:normal">旋合长度（GB/T 5796.4 表 2，按螺距查）：N 组 ${R.N[0]}～${R.N[1]} mm，L 组 &gt; ${R.N[1]} mm。优选公差带：中等精度 N 7H / 7e、L 8H / 8e；粗糙 N 8H / 8c、L 9H / 9c。</td></tr>`);
+    notes.push('标记按 GB/T 5796.4-2022：多线写成 Tr40×14P7（2005 版为 Tr40×14(P7)）；内外螺纹配合写成 Tr40×7-7H/7e。');
+    notes.push('数值来源：基本偏差、TD₁、Td 与 ISO 2903 样页逐项相同；TD₂、Td₂、Td₃ 为 GB/T 5796.4 表值（Td₃ 表中个别值与 1.25Td₂ + |es| 不完全相等，以表为准）。已与 ISO 2903-2:2025 样页、F-M-S 资料、DIN 103 系列外 7e / 内 7H 表共 1229 项核对，差异全部查明（DIN 103 的 P6、P12 偏差及 P8 牙顶间隙与 ISO / GB 不同）。');
   } else {
     head = inHead; const stub = S.std === 'STUB', P = R.P;
     name = fracName(S.d) + '-' + S.tpi + (stub ? ' Stub Acme-2G' : ' Acme-' + R.cls) + (S.hand === 'L' ? '-LH' : '');
@@ -1587,8 +1616,25 @@ function calcNew(S) {
   }
   $('pout').innerHTML = '<caption style="text-align:left;font-weight:700;padding:4px 0 8px">' + name + '</caption>' + head + rows.join('');
   cur.name = name; $('pw').innerHTML = (R.W || []).join('<br>'); $('pnote').innerHTML = notes.join('<br>');
-  if (S.std === 'MJ' || S.std === 'UNJ') drawPar(cur); else if (S.std === 'WH') drawPipe(cur); else drawAcme(cur);
+  if (S.std === 'MJ' || S.std === 'UNJ') drawPar(cur); else if (S.std === 'WH') drawPipe(cur); else if (S.std === 'TR') drawTr(cur); else drawAcme(cur);
   $('mdt').value = 0;
+}
+function drawTr(C) {
+  // 设计牙型（GB/T 5796.1）：中径线 y = 0；外螺纹牙顶 y = P/4，牙底 y = −(P/4 + ac)；内螺纹牙顶 y = −P/4，牙底 y = P/4 + ac
+  const svg = $('fpar'); svg.innerHTML = ''; const P = C.P, ac = C.ac, tb = Math.tan(15 * Math.PI / 180), sc = 100 / P, ext = C.side === 'ext';
+  const yo = x => { const u = Math.abs(x - Math.round(x / P) * P); return Math.min(P / 4, Math.max(-(P / 4 + ac), (P / 4 - u) / tb)); };
+  const yi = x => { const u = Math.abs(x - P / 2 - Math.round((x - P / 2) / P) * P); return -Math.min(P / 4, Math.max(-(P / 4 + ac), (P / 4 - u) / tb)); };
+  const po = [], pi = [];
+  for (let i = 0; i <= 660; i++) { const x = -1.1 * P + i * 2.2 * P / 660; po.push([x * sc, -yo(x) * sc]); pi.push([x * sc, -yi(x) * sc]); }
+  const ln = a => a.map(q => q[0].toFixed(2) + ',' + q[1].toFixed(2)).join(' '), yb = (P / 4 + ac) * sc + 14;
+  mk('polygon', { points: ln(po) + ` 110,${yb} -110,${yb}`, fill: 'var(--steel)', opacity: ext ? 0.6 : 0.25 }, svg);
+  mk('polygon', { points: ln(pi) + ` 110,${-yb} -110,${-yb}`, fill: 'var(--gear2)', opacity: ext ? 0.25 : 0.6 }, svg);
+  mk('polyline', { points: ln(ext ? po : pi), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 1.2 }, svg);
+  mk('polyline', { points: ln(ext ? pi : po), fill: 'none', stroke: 'var(--muted)', 'stroke-width': 0.6 }, svg);
+  mk('line', { x1: -110, x2: 110, y1: 0, y2: 0, stroke: 'var(--green)', 'stroke-width': 0.4, 'stroke-dasharray': '1 2' }, svg);
+  tx(svg, -108, -2, '中径线', { fs: 5, a: 'start', fill: 'var(--green)' });
+  tx(svg, 0, -yb - 4, `30°，H₁ = 0.5P，h₃ = H₄ = 0.5P + a_c = ${f3(C.h3)} mm，a_c = ${C.ac} mm`, { fs: 5.5 });
+  $('fparcap').textContent = '轴向截面设计牙型，真实比例；下方为外螺纹（螺杆），上方为内螺纹（螺母），' + (ext ? '当前为外螺纹（红线）' : '当前为内螺纹（红线）') + '。牙顶与牙底之间留间隙 a_c = ' + C.ac + ' mm，内外螺纹只在牙侧接触。';
 }
 function drawAcme(C) {
   const svg = $('fpar'); svg.innerHTML = ''; const P = C.P, b = 14.5 * Math.PI / 180, tb = Math.tan(b), h = C.h, sc = 100 / P, ext = C.side === 'ext';
@@ -1666,6 +1712,11 @@ function extProfile(C) {
     const P = C.P * IN, b = 27.5, H = P / (2 * TB(b)), h = 2 * H / 3, sb = Math.sin(b * Math.PI / 180), r = (H / 6) * sb / (1 - sb), d = C.D * IN;
     return { tp: 'cu', d, P, dr: d - 2 * h, a1: b, a2: b, e: 2 * (H / 6) * TB(b), r1: r, r2: r, rc: r, note: `惠氏 55° 圆弧牙型（BS 84）：按“自定义牙型”带入，牙侧角 27.5°，牙顶、牙底圆弧 r = ${f3(r)} mm（0.1373P），车刀连牙顶一起成形。` };
   }
+  if (st === 'TR') {
+    const P = C.P, b = 15, d = C.d, d2t = (C.d2max + C.d2min) / 2, d3t = (C.d3max + C.d3min) / 2, e = P / 2 - (d - d2t) * TB(b);
+    return { tp: 'cu', d, P, dr: d3t, a1: b, a2: b, e, r1: 0, r2: 0, rc: 0,
+      note: `梯形螺纹 Tr 30° 牙型：按“自定义牙型”带入，牙侧角 15°，中径取 ${C.cls} 公差带中值 ${f3(d2t)} mm，牙底径取小径公差带中值 ${f3(d3t)} mm，牙顶宽（大径处）${f3(e)} mm；牙底圆角 R₂ 只规定最大值 a_c = ${C.ac} mm，这里取尖角。` };
+  }
   if (st === 'ACME' || st === 'STUB') {
     const P = C.P * IN, b = 14.5, d = C.D * IN, d2t = (C.d2max + C.d2min) / 2 * IN, d1t = (C.d1max + C.d1min) / 2 * IN;
     const e = P / 2 - (d - d2t) * TB(b);
@@ -1710,6 +1761,10 @@ function intForm(C) {
   if (st === 'WH') {
     const P = C.P * IN, b = 27.5, H = P / (2 * TB(b)), sb = Math.sin(b * Math.PI / 180), r = (H / 6) * sb / (1 - sb);
     return { mode: 'arc', b, P, H, r, D2: C.D2 * IN, D2min: C.D2min * IN, D2max: C.D2max * IN, D1min: C.D1min * IN, Dmin: C.Dmin * IN, note: '按 1 in = 25.4 mm 换算' };
+  }
+  if (st === 'TR') {
+    const P = C.P;
+    return { mode: 'trap', b: 15, P, H: P / (2 * TB(15)), D2: C.D2, D2min: C.D2min, D2max: C.D2max, D1min: C.D1min, Dmin: C.D4min, Dcut: C.D4min, note: '刀尖平顶对着内螺纹大径 D₄；GB/T 5796.4 只规定 D₄ 最小值，刀尖取最小值 ' + f3(C.D4min) + ' mm（可再加深）' };
   }
   if (st === 'ACME' || st === 'STUB') {
     const P = C.P * IN;
@@ -1757,7 +1812,7 @@ function intTool() {
   } else if (F.mode === 'trap') {
     Dcut = F.Dcut; e = P / 2 - (Dcut - D2t) * tb;   // 槽宽在中径处为 P/2，向大径方向按两侧 14.5° 收窄
     if (e <= 0) W.push('刀尖宽度不为正，请检查');
-    tipTxt = `平顶宽 ${f3(e)} mm（= P/2 − (D切 − D₂目标)·tan14.5°）`;
+    tipTxt = `平顶宽 ${f3(e)} mm（= P/2 − (D切 − D₂目标)·tan${F.b}°）`;
   } else {
     let f = +$('fr').value > 0 ? +$('fr').value : (F.fR[0] + F.fR[1]) / 2;
     if (f < F.fR[0] - 1e-9 || f > F.fR[1] + 1e-9) W.push(`削平量 ${f3(f)} mm 超出标准范围 ${f3(F.fR[0])}～${f3(F.fR[1])} mm`);
