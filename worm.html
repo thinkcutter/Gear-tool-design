@@ -338,7 +338,7 @@ const f = v => v.toFixed(2);
 
 // ---------- 渐开线外齿轮轮廓（屏幕坐标，y 向下；齿 0 的中心在 +x 方向） ----------
 function gearPts(m, z, alDeg, x = 0, o = {}) {
-  const al = alDeg * D2R, r = m * z / 2, rb = r * Math.cos(al), ha = o.ha ?? 1, c = o.c ?? 0.25, ds = o.ds || 0;
+  const al = alDeg * D2R, r = m * z / 2, rb = r * Math.cos(al), ha = (o.ha != null ? o.ha : 1), c = (o.c != null ? o.c : 0.25), ds = o.ds || 0;
   const ra = r + (ha + x) * m, rf = r - (ha + c - x) * m;
   const s = m * (PI / 2 + 2 * x * Math.tan(al)) - ds, psiP = s / (2 * r);
   const half = R => psiP + inv(al) - inv(Math.acos(Math.min(1, rb / R)));
@@ -483,11 +483,11 @@ function hatch(svg, id, col = 'var(--muted)', gap = 1.2, w = 0.15) {
 const cline = (g, x1, y1, x2, y2) => line(g, x1, y1, x2, y2, { stroke: 'var(--muted)', w: 0.2, dash: '3 0.8 0.6 0.8' });
 function dimV(g, x, y1, y2, id, label, o = {}) {   // 竖向尺寸线
   arrow(g, x, y1, x, y2, id, { both: true, w: o.w || 0.22, stroke: o.stroke || 'var(--accent)' });
-  if (label) txt(g, x + (o.dx ?? 1.2), (y1 + y2) / 2, label, { fs: o.fs || 2, fill: o.stroke || 'var(--accent)', anchor: o.anchor || 'start', math: o.math });
+  if (label) txt(g, x + ((o.dx != null ? o.dx : 1.2)), (y1 + y2) / 2, label, { fs: o.fs || 2, fill: o.stroke || 'var(--accent)', anchor: o.anchor || 'start', math: o.math });
 }
 function dimH(g, x1, x2, y, id, label, o = {}) {
   arrow(g, x1, y, x2, y, id, { both: true, w: o.w || 0.22, stroke: o.stroke || 'var(--accent)' });
-  if (label) txt(g, (x1 + x2) / 2, y + (o.dy ?? -1.4), label, { fs: o.fs || 2, fill: o.stroke || 'var(--accent)', math: o.math });
+  if (label) txt(g, (x1 + x2) / 2, y + ((o.dy != null ? o.dy : -1.4)), label, { fs: o.fs || 2, fill: o.stroke || 'var(--accent)', math: o.math });
 }
 function arcMark(g, cx, cy, r, a1, a2, o = {}) {   // 屏幕角度（度，0 向右，顺时针为正）
   const p = a => [cx + r * Math.cos(a * D2R), cy + r * Math.sin(a * D2R)], A = p(a1), B = p(a2);
@@ -524,8 +524,8 @@ function startsFig(svg, list, o) {
 
 const scenes = [];
 // ---------- 蜗杆轴向齿形（ZA，GB/T 10087：ha = 1m，c = 0.2m，ρf = 0.3m，αx = 20°） ----------
-const wormProf = (m, r1, o = {}) => { const al = o.al ?? 20, ha = o.ha ?? 1, c = o.c ?? 0.2, px = PI * m;
-  return buildProf({ P: px, ra: r1 + ha * m, rf: r1 - (ha + c) * m, wc: px / 2 - 2 * ha * m * Math.tan(al * D2R), b1: al, b2: al, rA: (o.rho ?? 0.3) * m, rB: (o.rho ?? 0.3) * m }); };
+const wormProf = (m, r1, o = {}) => { const al = (o.al != null ? o.al : 20), ha = (o.ha != null ? o.ha : 1), c = (o.c != null ? o.c : 0.2), px = PI * m;
+  return buildProf({ P: px, ra: r1 + ha * m, rf: r1 - (ha + c) * m, wc: px / 2 - 2 * ha * m * Math.tan(al * D2R), b1: al, b2: al, rA: ((o.rho != null ? o.rho : 0.3)) * m, rB: ((o.rho != null ? o.rho : 0.3)) * m }); };
 const shaft = (g, x0, x1, cy, r) => el('rect', { x: Math.min(x0, x1), y: cy - r, width: Math.abs(x1 - x0), height: 2 * r, fill: 'var(--steel)', stroke: 'var(--ink)', 'stroke-width': 0.3 }, g);
 // 蜗杆 + 蜗轮的中间平面啮合（蜗轮轴线垂直纸面）。返回 set(s)：s 为蜗杆轴向相位
 function wormPair(svg, o) {

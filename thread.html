@@ -2,6 +2,15 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta name="renderer" content="webkit">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<script>/* 旧浏览器 / 兼容模式下脚本出错时在页面底部提示（ES5 写法，旧内核也能运行） */
+window.addEventListener && window.addEventListener('error', function (e) { try {
+  var d = document.getElementById('jserr');
+  if (!d) { d = document.createElement('div'); d.id = 'jserr'; d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#B00020;color:#fff;font:13px/1.5 sans-serif;padding:8px 12px;white-space:pre-wrap;word-break:break-all'; (document.body || document.documentElement).appendChild(d); }
+  d.textContent = '页面脚本出错，下拉框、3D 等可能不显示。请换用最新版 Chrome / Edge，或把 360、QQ、搜狗浏览器切到“极速模式”；仍有问题请截图此条：\n' + (e.message || '') + '（' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || '') + '）\n' + navigator.userAgent;
+} catch (_) {} });
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>螺纹 · 参数、刀具与图解</title>
 <link rel="apple-touch-icon" href="icons/thread-180.png">
@@ -14,20 +23,24 @@
   --steel:#C9CED4; --steel2:#AEB5BD; --gear:#DDE3E9; --gear2:#F2D9B8;
   --accent:#E06A1B; --blue:#2F6FB5; --green:#2E8B57; --red:#C8402E; --violet:#7A4FB0;
   --chip:#F7EFE3; --hi:#F7F8FA;
+  color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#121417; --card:#1B1E22; --ink:#ECEDEE; --muted:#9AA3AD; --line:#2E333A;
     --steel:#4A525B; --steel2:#5E6772; --gear:#3A434D; --gear2:#6A4B2C;
     --accent:#FF8A3D; --blue:#6FA8E8; --green:#5CC28C; --red:#F07A68; --violet:#B591E6; --chip:#2A2520; --hi:#7C8794;
+    color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
+  color-scheme:dark;
   --bg:#121417; --card:#1B1E22; --ink:#ECEDEE; --muted:#9AA3AD; --line:#2E333A;
   --steel:#4A525B; --steel2:#5E6772; --gear:#3A434D; --gear2:#6A4B2C;
   --accent:#FF8A3D; --blue:#6FA8E8; --green:#5CC28C; --red:#F07A68; --violet:#B591E6; --chip:#2A2520; --hi:#7C8794;
 }
 *{box-sizing:border-box}
+select option{background:var(--card);color:var(--ink)}   /* Windows 上下拉列表的选项按此着色，深色模式下不至于白底白字 */
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.7}
 .wrap{max-width:900px;margin:0 auto;padding:28px 16px 60px}
 header h1{font-size:30px;margin:0 0 6px;letter-spacing:1px}
@@ -446,6 +459,7 @@ header{position:relative}
   <h2>版本记录</h2>
   <div class="meta">本页依据 GB/T 192、193、196、197、14791，GB/T 5796、13576、7306、7307，ISO 68-1、965-1、228-1、5835 和 ASTM F543 整理，标准原文不一致时以标准为准。</div>
   <ul>
+    <li><b>2026-11-30 桌面浏览器兼容</b>：①去掉了较新的 JavaScript 写法（?? 和 ?.，Chrome 80 以前的内核不认识，整段脚本不运行，下拉框不出选项、3D 不显示），现在 Chrome 64 以上、Safari 12 以上的内核都能运行。②加了 renderer=webkit 标记，360、QQ、搜狗等双核浏览器默认用极速（Chromium）内核打开。③深色模式下下拉列表按深色显示，Windows 上不会白底白字。④页面脚本如果仍出错，底部会出现红色提示条，写明错误和浏览器版本，方便截图反馈。</li>
     <li><b>2026-11-30 统一螺纹按 ASME B1.1-2003 原表全表核对</b>：①逐行读取 2003 版表 2 全部 344 个规格（1A/2A/3A/1B/2B/3B 共 1452 行、7983 个数值）和表 D-1 全部 120 行（1200 个数值），与页面逐项对比，现在全部一致。②为此改正了圆整做法：1A、3A 中径公差先四舍五入到 0.0001，2A 用表中 6 位小数的公差，中径最小值 = 中径最大值 − 公差后再四舍五入（12-24 3A 0.1863、1-8 2A 0.9101 等）。③改正 3 个 2B 小径（原来取自厂商转载的 1989 版数值）：10-24 最大值 0.156 → 0.155、7/8-14 最大值 0.814 → 0.813、1 3/4-5 1.534 / 1.568 → 1.533 / 1.567（2003、2019 两版一致）。④现行 ASME B1.1-2024 前言：UNR 小径最大值的 2hs 由 1.19078493P 改为 1.22686932P，页面 UNR 小径改按 2024 版，并列出 2003 / 2019 版的值；前言还称改正了表 2A 的 6 个中径最小值（未列明哪 6 个），2019 版与公式不同的 1 3/16-28 3A 中径最小值（1.1612）按 2003 版 / 公式取 1.1613。</li>
     <li><b>2026-11-29 改正：统一螺纹按 ASME B1.1-2003 / 2019 原表逐项核对</b>：找到 ASME B1.1-2003 全文（含表 2、表 D-1、附录 E）和 2019 版全文，直接核对原表。①上一条按 eFunda（1989 版）加的 77 个“表值”大多是旧值（2019 版附录 E 表 E-1、E-2 把它们列为 2003 年前的旧值），其中 3 1/2-14、3 1/2-18、3 3/4-10、3 3/4-14、3 3/4-18 UNS 2A 的中径最小值误取了 UNR 小径（差 0.025～0.047 in），这 5 行在 22:40 发布的版本里显示错误，已全部删除。②从原表反推出表值的算法：中径公差三项各自圆整到 0.000001 再相加（表中印的 6 位小数）、正好半个末位时舍去，UNS 一律按 9P，UNR 小径 = 大径最大值 − 1.190785P，3B 小径最大值一次圆整。这样改正了 1-8 2A 中径最小值（0.9100 → 0.9101）、1 1/2-14 与 4-14 UNS 的允许量等。③核对结果：2003 版表 D-1 全部 120 行 1200 个数值、表 2 抽查 33 行，2019 版表 2A/2B 72 行和表 D-1 25 行，全部一致；公式对不上而直接取表值的只剩 3 处（1 3/16-28 3A 中径、10-48 2B 和 1/2-12 3B 小径）。④内螺纹小径与原表一致，去掉“可能差 0.001 in”的提示。⑤现行版是 ASME B1.1-2024（2024-06-28 发布），表的编排与 2019 版相同。</li>
     <li><b>2026-11-29 Acme 小径核对</b>：用 Machinery's Handbook 28 表 2b（转载 ASME B1.5）核对 11 个规格 × 3 个等级共 132 项：小径最小值改为“正好一半时舍成双数”（1/4-16 4G 0.1722），7/16-12 的 2G、3G 表中按已圆整的小径最大值计算，直接取表值（0.3253、0.3354）；现在 132 项全部一致。5/8-8 2G 小径最小值 0.4570 与手册表、Dependable Acme 一致，Westport 网站的 0.4569 是其笔误。</li>
@@ -480,7 +494,7 @@ const f = v => v.toFixed(2);
 
 // ---------- 渐开线外齿轮轮廓（屏幕坐标，y 向下；齿 0 的中心在 +x 方向） ----------
 function gearPts(m, z, alDeg, x = 0, o = {}) {
-  const al = alDeg * D2R, r = m * z / 2, rb = r * Math.cos(al), ha = o.ha ?? 1, c = o.c ?? 0.25, ds = o.ds || 0;
+  const al = alDeg * D2R, r = m * z / 2, rb = r * Math.cos(al), ha = (o.ha != null ? o.ha : 1), c = (o.c != null ? o.c : 0.25), ds = o.ds || 0;
   const ra = r + (ha + x) * m, rf = r - (ha + c - x) * m;
   const s = m * (PI / 2 + 2 * x * Math.tan(al)) - ds, psiP = s / (2 * r);
   const half = R => psiP + inv(al) - inv(Math.acos(Math.min(1, rb / R)));
@@ -625,11 +639,11 @@ function hatch(svg, id, col = 'var(--muted)', gap = 1.2, w = 0.15) {
 const cline = (g, x1, y1, x2, y2) => line(g, x1, y1, x2, y2, { stroke: 'var(--muted)', w: 0.2, dash: '3 0.8 0.6 0.8' });
 function dimV(g, x, y1, y2, id, label, o = {}) {   // 竖向尺寸线
   arrow(g, x, y1, x, y2, id, { both: true, w: o.w || 0.22, stroke: o.stroke || 'var(--accent)' });
-  if (label) txt(g, x + (o.dx ?? 1.2), (y1 + y2) / 2, label, { fs: o.fs || 2, fill: o.stroke || 'var(--accent)', anchor: o.anchor || 'start', math: o.math });
+  if (label) txt(g, x + ((o.dx != null ? o.dx : 1.2)), (y1 + y2) / 2, label, { fs: o.fs || 2, fill: o.stroke || 'var(--accent)', anchor: o.anchor || 'start', math: o.math });
 }
 function dimH(g, x1, x2, y, id, label, o = {}) {
   arrow(g, x1, y, x2, y, id, { both: true, w: o.w || 0.22, stroke: o.stroke || 'var(--accent)' });
-  if (label) txt(g, (x1 + x2) / 2, y + (o.dy ?? -1.4), label, { fs: o.fs || 2, fill: o.stroke || 'var(--accent)', math: o.math });
+  if (label) txt(g, (x1 + x2) / 2, y + ((o.dy != null ? o.dy : -1.4)), label, { fs: o.fs || 2, fill: o.stroke || 'var(--accent)', math: o.math });
 }
 function arcMark(g, cx, cy, r, a1, a2, o = {}) {   // 屏幕角度（度，0 向右，顺时针为正）
   const p = a => [cx + r * Math.cos(a * D2R), cy + r * Math.sin(a * D2R)], A = p(a1), B = p(a2);

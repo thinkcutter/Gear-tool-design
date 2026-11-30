@@ -232,7 +232,7 @@ const SK = (() => {
   // 约定与“铣刀计算”一致：内齿 x > 0 时内齿齿厚增大（齿顶圆、齿根圆往里移）
   function work(p) {
     const an = p.an * D2R, be = p.beta * D2R, cb = Math.cos(be), mt = p.mn / cb, at = Math.atan(Math.tan(an) / cb);
-    const r = p.z * mt / 2, rb = r * Math.cos(at), ha = p.ha ?? 1, cc = p.cc ?? 0.25, isInt = p.kind === 'int';
+    const r = p.z * mt / 2, rb = r * Math.cos(at), ha = (p.ha != null ? p.ha : 1), cc = (p.cc != null ? p.cc : 0.25), isInt = p.kind === 'int';
     const st = mt * (PI / 2 + 2 * p.x * Math.tan(an)) - (p.ds || 0) / cb;
     let ra, rf;
     if (!isInt) { ra = p.da > 0 ? p.da / 2 : r + (ha + p.x) * p.mn; rf = p.df > 0 ? p.df / 2 : r + (p.x - ha - cc) * p.mn; }
@@ -303,7 +303,7 @@ const SK = (() => {
   function place(W, K, ra, A0) {
     const sg = W.isInt ? 1 : -1;
     const Rof = (A, ps) => { const p = toFix(K, A, ra * Math.cos(ps), ra * Math.sin(ps), 0); return [hyp(p[0], p[1]), p]; };
-    let A = A0 ?? (W.isInt ? W.rf - ra : W.rf + ra), ps = W.isInt ? 0 : PI;
+    let A = A0 != null ? A0 : (W.isInt ? W.rf - ra : W.rf + ra), ps = W.isInt ? 0 : PI;
     for (let it = 0; it < 8; it++) {
       // ψ：先 1° 粗扫 ±90°，再黄金分割
       let bp = ps, bv = -Infinity;
@@ -519,7 +519,7 @@ const SK = (() => {
         t0: interpBy(e0, 'rho', rho, q => q.th) + s0.wTip * hx, w0: interpBy(e0, 'rho', rho, q => q.w) + s0.wTip,
         t2: interpBy(e2, 'rho', rho, q => q.th) + s2.wTip * hx, w2: interpBy(e2, 'rho', rho, q => q.w) + s2.wTip })).filter(q => isFinite(q.t0));
       // 只用切出工件渐开线有效段的那部分刃口拟合（去掉切齿顶尖角、齿根过渡的两端）
-      const mg = (opt.fitMargin ?? 0.01) * W.mn, Rlo = Math.min(W.ra, W.rf), Rhi = Math.max(W.ra, W.rf);
+      const mg = ((opt.fitMargin != null ? opt.fitMargin : 0.01)) * W.mn, Rlo = Math.min(W.ra, W.rf), Rhi = Math.max(W.ra, W.rf);
       const act = rows.filter(q => isFinite(q.t2) && q.Rw > Rlo + mg && q.Rw < Rhi - mg);
       let ip;   // 1/p
       if (Lr > 0) { let num = 0, den = 0; for (const q of act) { const dw = q.w2 - q.w0, dt = q.t2 - q.t0; num += q.rho * q.rho * dt * dw; den += q.rho * q.rho * dw * dw; } ip = num / den; }
@@ -603,7 +603,7 @@ const SK = (() => {
   // o：{ K, A, ph 相位(rad), pts 刃口折线(覆盖), coarse }
   function verify(D, S, useAct, formLim, o) {
     o = o || {};
-    const W = D.W, K = o.K || S.K || D.K, A = o.A ?? S.A;
+    const W = D.W, K = o.K || S.K || D.K, A = o.A != null ? o.A : S.A;
     const Ls = useAct ? S.act.L : S.E.L.filter(Boolean), Rs = useAct ? S.act.R : S.E.R.filter(Boolean);
     const P = o.pts || densify(polyFrom(Ls, Rs, S.E.rake, D.cp.rc0 || 0), o.coarse ? 0.02 : 0.01);
     const G = simulate(W, K, A, P, { step: o.coarse ? 0.05 : 0.02, ph: o.ph || 0 });
@@ -710,7 +710,7 @@ const SK = (() => {
     } else for (let k = 1; k <= nr; k++) dep.push(Hr * k / nr);
     if (fin > 0) dep.push(H);
     const full = area(H, 60), Le = full.G.zHi - full.G.zLo;
-    const nw = (o.nc || 1000) / Math.abs(K.i), b = W.b, safe = o.safe ?? 1;
+    const nw = (o.nc || 1000) / Math.abs(K.i), b = W.b, safe = (o.safe != null ? o.safe : 1);
     let prev = 0, prevD = 0, T = 0; const passes = [];
     for (let k = 0; k < dep.length; k++) {
       const d = dep[k], a = k === dep.length - 1 ? full.a : area(d).a, isF = fin > 0 && k === dep.length - 1;
@@ -1408,7 +1408,7 @@ const SK = (() => {
       const rR = Math.min(rootAt(-xR), bodyR(xR));
       // 倒角：顶面外缘、内孔两端
       // 未填倒角时按 GB/T 6403.4-2008 附录 B 表 B.1（与直径相应的倒角 C 推荐值）：顶面外缘按顶部外径，内孔按孔径
-      const c6403 = D => [[3, 0.2], [6, 0.4], [10, 0.6], [18, 0.8], [30, 1.0], [50, 1.6], [80, 2.0], [120, 2.5], [180, 3.0], [250, 4.0]].find(q => D <= q[0])?.[1] ?? 5.0;
+      const c6403 = D => [[3, 0.2], [6, 0.4], [10, 0.6], [18, 0.8], [30, 1.0], [50, 1.6], [80, 2.0], [120, 2.5], [180, 3.0], [250, 4.0]].reduce((v, q) => v != null ? v : (D <= q[0] ? q[1] : null), null) || 5.0;
       let ch = bw.ch == null ? c6403(bw.DN) : bw.ch; const cb = d ? Math.min(bw.ch == null ? c6403(d) : bw.ch, Math.max(0, (rFl - d / 2 - (kb ? kt : 0)) * 0.4), Math.max(0, (bw.H - bw.Hf) * 0.25)) : 0; ch = Math.min(ch, Math.max(0, (rN - d / 2) * 0.25), Math.max(0, (bw.H - C[0]) * 0.8));
       bowlInfo = { rt, rN, rIn, Rn, xin, rFl, T1, C, arc, xR, rR, ch, cb };
       bowlSect = up => {

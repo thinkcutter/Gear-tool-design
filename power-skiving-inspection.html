@@ -262,7 +262,7 @@ const f = v => v.toFixed(2);
 
 // ---------- 渐开线外齿轮轮廓（屏幕坐标，y 向下；齿 0 的中心在 +x 方向） ----------
 function gearPts(m, z, alDeg, x = 0, o = {}) {
-  const al = alDeg * D2R, r = m * z / 2, rb = r * Math.cos(al), ha = o.ha ?? 1, c = o.c ?? 0.25, ds = o.ds || 0;
+  const al = alDeg * D2R, r = m * z / 2, rb = r * Math.cos(al), ha = (o.ha != null ? o.ha : 1), c = (o.c != null ? o.c : 0.25), ds = o.ds || 0;
   const ra = r + (ha + x) * m, rf = r - (ha + c - x) * m;
   const s = m * (PI / 2 + 2 * x * Math.tan(al)) - ds, psiP = s / (2 * r);
   const half = R => psiP + inv(al) - inv(Math.acos(Math.min(1, rb / R)));

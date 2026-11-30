@@ -358,7 +358,7 @@ const f = v => v.toFixed(2);
 
 // ---------- 渐开线外齿轮轮廓（屏幕坐标，y 向下；齿 0 的中心在 +x 方向） ----------
 function gearPts(m, z, alDeg, x = 0, o = {}) {
-  const al = alDeg * D2R, r = m * z / 2, rb = r * Math.cos(al), ha = o.ha ?? 1, c = o.c ?? 0.25, ds = o.ds || 0;
+  const al = alDeg * D2R, r = m * z / 2, rb = r * Math.cos(al), ha = (o.ha != null ? o.ha : 1), c = (o.c != null ? o.c : 0.25), ds = o.ds || 0;
   const ra = r + (ha + x) * m, rf = r - (ha + c - x) * m;
   const s = m * (PI / 2 + 2 * x * Math.tan(al)) - ds, psiP = s / (2 * r);
   const half = R => psiP + inv(al) - inv(Math.acos(Math.min(1, rb / R)));
@@ -398,7 +398,7 @@ const invInv = v => { let a = Math.cbrt(3 * v); for (let i = 0; i < 30; i++) { c
 const deg = a => a / D2R, n3 = v => (+v).toFixed(3), n4 = v => (+v).toFixed(4);
 const EX = { m: 3, z: 24, al: 20, x: 0.2, ha: 1, c: 0.25, z2: 40, x2: 0, dp: 5 };
 function G(m, z, al, x, o = {}) {
-  const A = al * D2R, ha = o.ha ?? 1, c = o.c ?? 0.25, d = m * z, db = d * Math.cos(A);
+  const A = al * D2R, ha = (o.ha != null ? o.ha : 1), c = (o.c != null ? o.c : 0.25), d = m * z, db = d * Math.cos(A);
   const s = m * (PI / 2 + 2 * x * Math.tan(A)), pb = PI * m * Math.cos(A);
   return { m, z, A, x, d, db, s, pb, da: d + 2 * (ha + x) * m, df: d - 2 * (ha + c - x) * m, ha: (ha + x) * m, hf: (ha + c - x) * m };
 }

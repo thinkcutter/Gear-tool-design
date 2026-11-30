@@ -2,6 +2,15 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta name="renderer" content="webkit">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<script>/* 旧浏览器 / 兼容模式下脚本出错时在页面底部提示（ES5 写法，旧内核也能运行） */
+window.addEventListener && window.addEventListener('error', function (e) { try {
+  var d = document.getElementById('jserr');
+  if (!d) { d = document.createElement('div'); d.id = 'jserr'; d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#B00020;color:#fff;font:13px/1.5 sans-serif;padding:8px 12px;white-space:pre-wrap;word-break:break-all'; (document.body || document.documentElement).appendChild(d); }
+  d.textContent = '页面脚本出错，下拉框、3D 等可能不显示。请换用最新版 Chrome / Edge，或把 360、QQ、搜狗浏览器切到“极速模式”；仍有问题请截图此条：\n' + (e.message || '') + '（' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || '') + '）\n' + navigator.userAgent;
+} catch (_) {} });
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>指型铣刀廓形计算器</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1987,10 +1996,10 @@ if (typeof module !== 'undefined') module.exports = HX;
       const id = 'p_' + type + '_' + k;
       if (unit === 'sel') {
         d.innerHTML = `<label for="${id}">${lab}</label><select id="${id}" data-k="${k}">${def.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`;
-        box.appendChild(d); d.querySelector('select').value = vals[k] ?? def[0][0];
+        box.appendChild(d); d.querySelector('select').value = vals[k] != null ? vals[k] : def[0][0];
       } else {
         const tx = k === 'da' || k === 'df';
-        d.innerHTML = `<label for="${id}">${lab}${unit ? `<b>${unit}</b>` : ''}</label><input id="${id}" data-k="${k}" ${tx ? 'type="text" inputmode="text" autocomplete="off"' : 'type="number" step="any" inputmode="decimal"'} value="${(tx ? vals[k + 'Raw'] : vals[k]) ?? def}">`;
+        d.innerHTML = `<label for="${id}">${lab}${unit ? `<b>${unit}</b>` : ''}</label><input id="${id}" data-k="${k}" ${tx ? 'type="text" inputmode="text" autocomplete="off"' : 'type="number" step="any" inputmode="decimal"'} value="${((v => v != null ? v : def)(tx ? vals[k + 'Raw'] : vals[k]))}">`;
         box.appendChild(d);
       }
     }
@@ -3885,7 +3894,7 @@ gl_FragColor=vec4(vC*(0.24+d)+vec3(sp),1.0);}`;
     const dt = anim.last ? Math.min(0.05, (ts - anim.last) / 1000) : 0; anim.last = ts;
     const b = scene.b, z0 = -scene.Hc * 1.2, z1 = b + scene.Hc * 1.2;
     if (anim.playing) { anim.ph = ((anim.ph || 0.35) + dt / 7) % 2; anim.spin += dt * 7; }
-    const ph = anim.ph ?? 0.35, u = ph < 1 ? ph : 2 - ph;
+    const ph = (anim.ph != null ? anim.ph : 0.35), u = ph < 1 ? ph : 2 - ph;
     // 插削循环：切削行程（沿 −z）→ 抬刀回程 → 刀头退出工件后分度一个齿
     let zc, liftY = 0, idxA = 0;
     if (scene.slot) {
@@ -3935,7 +3944,7 @@ gl_FragColor=vec4(vC*(0.24+d)+vec3(sp),1.0);}`;
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('wheel', e => { e.preventDefault(); cam.dist *= Math.exp(e.deltaY * 0.0012); requestDraw(); }, { passive: false });
   window.addEventListener('resize', requestDraw);
-  if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', requestDraw);
+  if (window.matchMedia) { const mq = matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', requestDraw); }
 
   // ---------- 类型切换 ----------
   document.querySelectorAll('#types button').forEach(btn => btn.addEventListener('click', () => {
