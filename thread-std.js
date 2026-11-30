@@ -592,25 +592,28 @@
   // 日本丝锥厂的中径等级（只规定中径，单位 µm，都在基本中径之上）
   //   YAMAWA P 级（YAMAWA 技术资料：“やまわ P 級精度は TAS（日本工具工業会規格）に準じて設定”）：
   //     A 型：P1 = +10～+25，每级上移 15（上偏差 10 + 15n，公差 15）；B 型：上偏差 20n，公差 20；C 型：上偏差 20n，公差 40
-  //     型别按公称直径和螺距（YAMAWA 知恵袋 No.071 + 欧洲样本 YEU21 各规格表值反推，见 tapJPType）
-  //   OSG OH 级（OSG 技术资料 No.6 / 样本 OH 精度）：P ≤ 0.6 上偏差 0.010 + 0.015n mm、公差 0.015；P ≥ 0.7 上偏差 0.020n、公差 0.020（不分直径，没有 40 µm 型）
-  //   OSG RH 级（挤压丝锥，技术资料 No.6 9.7.2）：上偏差 0.0127n mm，公差 0.0127
+  //     型别按公称直径和螺距：YAMAWA 知恵袋 No.071（日、英文版）的型别表——直径分 ≤ 24、24～30、30～52 三段，螺距分 ≤ 0.6、0.7～1.75、1.75～2、2～5 四段——
+  //     与欧洲样本 YEU21 各规格表值逐项一致（见 tapJPType）
+  //   OSG OH 级（A-TAP 样本 Vol.6 / Vol.16“OH 精度について”）：P ≤ 0.6 上偏差 0.010 + 0.015n mm、公差 0.015；0.7 ≤ P < 4 上偏差 0.020n、公差 0.020；
+  //     P ≥ 4 上偏差 0.020n、公差 0.030（OSG 技术资料 No.6 旧版只列前两种）。不分直径
+  //   OSG RH 级（挤压丝锥，技术资料 No.6 9.7.2）：上偏差 0.0127n mm，公差 0.0127；YAMAWA 挤压丝锥 G 级相同（技术资料：按 ANSI GH 级，公差 12.7 µm；样本 G9 +114/+102、G10 +127/+114）
   //   半级（OH1.5、P1.5 等）厂家样本里有，但没有公布数值；这里按同一公式代入 n = 1.5 推算，结果标“推算”
   function tapJPType(d, P) {   // 返回 'A' | 'B' | 'C' | null（没有依据）
     const e = 1e-9;
     if (d > 52 + e) return null;                       // P 级只规定到 M52
-    if (P <= 0.6 + e) return d <= 24 + e ? 'A' : null; // 公称直径 > 24 的细牙没有 P ≤ 0.6 的标准组合，无依据
+    if (P > 5 + e) return null;                        // 型别表螺距只到 5
+    if (P <= 0.6 + e) return d <= 24 + e ? 'A' : 'B';   // 表：螺距 ≤ 0.6 行为 A、B、B
     if (d <= 24 + e) return 'B';                        // M4×0.7～M24×3 全部 B 型
-    if (d <= 30 + e) return P <= 2 + e ? 'B' : P >= 3 - e ? 'C' : null;   // M27×2、M30×2 为 B；M27×3、M30×3、M30×3.5 为 C
-    return P <= 1.75 + e ? 'B' : P >= 2 - e ? 'C' : null;                 // M33/M36×1.5 为 B；M33/M36×2、×3、M36×4 为 C
+    if (d <= 30 + e) return P <= 2 + e ? 'B' : 'C';     // 表：1.75～2 行 B，2～5 行 C；样本 M27×2、M30×2 为 B，M27×3、M30×3、M30×3.5 为 C
+    return P <= 1.75 + e ? 'B' : 'C';                   // 表：0.7～1.75 行 B，1.75 以上 C；样本 M33/M36×1.5 为 B，M33/M36×2、×3、M36×4 为 C
   }
   function tapJP(o) {   // o: { d, P, sys: 'P' | 'OH' | 'RH', n }
     const d = +o.d, P = +o.P, n = +o.n, sys = o.sys, half = Math.abs(n - Math.round(n)) > 1e-9;
     let type, up, tol;
     if (sys === 'RH') { type = 'RH'; up = 12.7 * n; tol = 12.7; }
-    else if (sys === 'OH') { type = P <= 0.6 + 1e-9 ? 'A' : 'B'; }
+    else if (sys === 'OH') { type = P <= 0.6 + 1e-9 ? 'A' : P >= 4 - 1e-9 ? 'OH30' : 'B'; }
     else { type = tapJPType(d, P); if (!type) throw new Error(d > 52 ? 'YAMAWA P 级只规定到 M52' : '没有找到 ' + d + ' × ' + P + ' 属于 A、B、C 哪一型的依据（P 级型别表只核对了标准螺距组合）'); }
-    if (type === 'A') { up = 10 + 15 * n; tol = 15; } else if (type === 'B') { up = 20 * n; tol = 20; } else if (type === 'C') { up = 20 * n; tol = 40; }
+    if (type === 'A') { up = 10 + 15 * n; tol = 15; } else if (type === 'B') { up = 20 * n; tol = 20; } else if (type === 'C') { up = 20 * n; tol = 40; } else if (type === 'OH30') { up = 20 * n; tol = 30; }
     const lo = up - tol, D2 = d - 0.649519 * P;
     return { std: 'TAP-JP', sys, n, half, type, Em: lo, Es: up, tol, d, P, D2, d2min: D2 + lo / 1000, d2max: D2 + up / 1000 };
   }
