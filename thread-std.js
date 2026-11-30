@@ -589,6 +589,31 @@
   // ASME B94.9 公制 M 牙型磨牙丝锥 D / DU 极限（MH 表 26、表 8b）：D 极限最大中径 = 基本中径 + 0.013n mm，最小 = 最大 − 表 26 公差；DU：最小 = 基本 − 0.013n
   //   表 26：中径公差（mm），按螺距 × 直径段（M1.6～M6.3 / >M6.3～M25 / >M25～M90 / >M90）
   const DTOL = { 0.3: [15, 15, 20, 20], 0.35: [15, 15, 20, 20], 0.4: [15, 15, 20, 25], 0.45: [15, 20, 20, 25], 0.5: [15, 20, 25, 25], 0.6: [20, 20, 25, 25], 0.7: [20, 20, 25, 25], 0.75: [20, 25, 25, 31], 0.8: [20, 25, 25, 31], 0.9: [20, 25, 25, 31], 1: [25, 25, 31, 31], 1.25: [25, 31, 31, 41], 1.5: [25, 31, 31, 41], 1.75: [, 31, 41, 41], 2: [, 41, 41, 41], 2.5: [, 41, 41, 52], 3: [, 41, 52, 52], 3.5: [, 41, 52, 52], 4: [, 52, 52, 64], 4.5: [, 52, 52, 64], 5: [, , 64, 64], 5.5: [, , 64, 64], 6: [, , 64, 64] };
+  // 日本丝锥厂的中径等级（只规定中径，单位 µm，都在基本中径之上）
+  //   YAMAWA P 级（YAMAWA 技术资料：“やまわ P 級精度は TAS（日本工具工業会規格）に準じて設定”）：
+  //     A 型：P1 = +10～+25，每级上移 15（上偏差 10 + 15n，公差 15）；B 型：上偏差 20n，公差 20；C 型：上偏差 20n，公差 40
+  //     型别按公称直径和螺距（YAMAWA 知恵袋 No.071 + 欧洲样本 YEU21 各规格表值反推，见 tapJPType）
+  //   OSG OH 级（OSG 技术资料 No.6 / 样本 OH 精度）：P ≤ 0.6 上偏差 0.010 + 0.015n mm、公差 0.015；P ≥ 0.7 上偏差 0.020n、公差 0.020（不分直径，没有 40 µm 型）
+  //   OSG RH 级（挤压丝锥，技术资料 No.6 9.7.2）：上偏差 0.0127n mm，公差 0.0127
+  //   半级（OH1.5、P1.5 等）厂家样本里有，但没有公布数值；这里按同一公式代入 n = 1.5 推算，结果标“推算”
+  function tapJPType(d, P) {   // 返回 'A' | 'B' | 'C' | null（没有依据）
+    const e = 1e-9;
+    if (d > 52 + e) return null;                       // P 级只规定到 M52
+    if (P <= 0.6 + e) return d <= 24 + e ? 'A' : null; // 公称直径 > 24 的细牙没有 P ≤ 0.6 的标准组合，无依据
+    if (d <= 24 + e) return 'B';                        // M4×0.7～M24×3 全部 B 型
+    if (d <= 30 + e) return P <= 2 + e ? 'B' : P >= 3 - e ? 'C' : null;   // M27×2、M30×2 为 B；M27×3、M30×3、M30×3.5 为 C
+    return P <= 1.75 + e ? 'B' : P >= 2 - e ? 'C' : null;                 // M33/M36×1.5 为 B；M33/M36×2、×3、M36×4 为 C
+  }
+  function tapJP(o) {   // o: { d, P, sys: 'P' | 'OH' | 'RH', n }
+    const d = +o.d, P = +o.P, n = +o.n, sys = o.sys, half = Math.abs(n - Math.round(n)) > 1e-9;
+    let type, up, tol;
+    if (sys === 'RH') { type = 'RH'; up = 12.7 * n; tol = 12.7; }
+    else if (sys === 'OH') { type = P <= 0.6 + 1e-9 ? 'A' : 'B'; }
+    else { type = tapJPType(d, P); if (!type) throw new Error(d > 52 ? 'YAMAWA P 级只规定到 M52' : '没有找到 ' + d + ' × ' + P + ' 属于 A、B、C 哪一型的依据（P 级型别表只核对了标准螺距组合）'); }
+    if (type === 'A') { up = 10 + 15 * n; tol = 15; } else if (type === 'B') { up = 20 * n; tol = 20; } else if (type === 'C') { up = 20 * n; tol = 40; }
+    const lo = up - tol, D2 = d - 0.649519 * P;
+    return { std: 'TAP-JP', sys, n, half, type, Em: lo, Es: up, tol, d, P, D2, d2min: D2 + lo / 1000, d2max: D2 + up / 1000 };
+  }
   function tapD(o) {   // o: { d, P, n, U }
     const d = +o.d, P = +o.P, n = Math.max(1, Math.round(o.n)), row = DTOL[P]; if (!row) throw new Error('ASME B94.9 表 26 没有这个螺距');
     const tol = row[d <= 6.3 + 1e-9 ? 0 : d <= 25 + 1e-9 ? 1 : d <= 90 + 1e-9 ? 2 : 3]; if (tol == null) throw new Error('ASME B94.9 表 26 中这个直径和螺距的组合没有公差');
@@ -804,5 +829,5 @@
     if (TD1 == null) throw new Error('螺距 ' + P + ' mm 没有规定 6 级小径公差，请选 3G5 或 4H5');
     return Object.assign(out, { cls, EI, TD2, TD1, Dmin: r3_(d + EI / 1000), D2min: r3_(d2 + EI / 1000), D2max: r3_(d2 + (EI + TD2) / 1000), D1min: D1, D1max: r3_(D1 + TD1 / 1000) });
   }
-  window.TS = { tapD, tapNPT, tapNPS, NPSTAP, GB968, gb968Row, tapHtol, tapPipe, tapT, tapAngle, tapPitch, TAPUSE, FLEAD, tapISO, tapH, tapDrill, CHAMF, TAPK, millEnvelope, mj, unj, whit, acme, acmeC, mini, MINI, trap, buttress, bone, BONE, BT_SER, trPref, TR_SER, TR_P, TRT, MJ_LIST, WHIT, ACMES, he4, pipeG, pipeR, pipeNPT, P55, R7, NPT, NPSC, NPSF, tolG, metric, unified, seriesOf, COARSE, FINE, UNLIST, rngOf, tolM, devM, TLE, RNG, r4, r3, roundR40 };
+  window.TS = { tapJP, tapJPType, tapD, tapNPT, tapNPS, NPSTAP, GB968, gb968Row, tapHtol, tapPipe, tapT, tapAngle, tapPitch, TAPUSE, FLEAD, tapISO, tapH, tapDrill, CHAMF, TAPK, millEnvelope, mj, unj, whit, acme, acmeC, mini, MINI, trap, buttress, bone, BONE, BT_SER, trPref, TR_SER, TR_P, TRT, MJ_LIST, WHIT, ACMES, he4, pipeG, pipeR, pipeNPT, P55, R7, NPT, NPSC, NPSF, tolG, metric, unified, seriesOf, COARSE, FINE, UNLIST, rngOf, tolM, devM, TLE, RNG, r4, r3, roundR40 };
 })();
