@@ -662,5 +662,41 @@
     else Object.assign(out, { TD1: pv[2], TD2: T2n, TD2s: T2, D4min: r3_(D4), D2min: r3_(d2), D2max: r3_(d2 + T2n / 1000), D1min: r3_(D1), D1max: r3_(D1 + pv[2] / 1000) });
     return out;
   }
-  window.TS = { tapD, tapNPT, tapNPS, NPSTAP, GB968, gb968Row, tapHtol, tapPipe, tapT, tapAngle, tapPitch, TAPUSE, FLEAD, tapISO, tapH, tapDrill, CHAMF, TAPK, millEnvelope, mj, unj, whit, acme, trap, trPref, TR_SER, TR_P, TRT, MJ_LIST, WHIT, ACMES, he4, pipeG, pipeR, pipeNPT, P55, R7, NPT, NPSC, NPSF, tolG, metric, unified, seriesOf, COARSE, FINE, UNLIST, rngOf, tolM, devM, TLE, RNG, r4, r3, roundR40 };
+  // ---------------- 锯齿形（3°、30°）螺纹 B（GB/T 13576.1～.4-2008；DIN 513-1～3） ----------------
+  // 系列：10～300 与梯形螺纹 GB/T 5796.2 第一、二系列相同行（B10 只有 P2），另有 320、340（GB/T 13576.2）
+  const BT_SER = TR_SER.filter(r => r[0] >= 10 && r[1] < 3).map(r => r[0] === 10 ? [10, 1, 2] : r).concat([[320, 2, 44, 12], [340, 1, 44, 12]]);
+  // ISO 286 标准公差 IT9 / IT10（µm），尺寸段上限 mm：内螺纹大径 D 按 IT10（H10），外螺纹大径 d 按 IT9（h9）
+  const IT910 = [[10, 36, 58], [18, 43, 70], [30, 52, 84], [50, 62, 100], [80, 74, 120], [120, 87, 140], [180, 100, 160], [250, 115, 185], [315, 130, 210], [400, 140, 230]];
+  // DIN 513-3 与 ISO 2903:1993 相同、与 GB/T 5796.4 不同的三处：e 偏差 P12 为 −170；Td2 9 级 11.2～22.4/P4 为 400、22.4～45/P12 为 710
+  const BT_TD2_9 = { '1/4': 400, '2/12': 710 };
+  function buttress(o) {   // o: { d, P, side, cls: '7e'|'8e'|'7c'|'8c'|'9c'|'9e'|'7H'|'8H'|'9H', n }
+    const d = +o.d, P = +o.P, ext = o.side !== 'int', n = Math.max(1, Math.round(+o.n || 1)), W = [];
+    if (!(d > 0 && P > 0)) throw new Error('请填写公称直径和螺距');
+    const m = String(o.cls || (ext ? '7e' : '7H')).trim().match(ext ? /^([789])([ce])$/ : /^([789])H$/);
+    if (!m) throw new Error(ext ? '外螺纹中径公差带为 7e、8e、7c、8c、9c、9e' : '内螺纹中径公差带为 7H、8H、9H');
+    const gr = +m[1], pos = ext ? m[2] : 'H', pv = TR_P[P];
+    if (!pv || P < 2) throw new Error('锯齿形螺纹的公差只规定了螺距 2～44 mm（' + Object.keys(TR_P).filter(p => +p >= 2).join('、') + '）');
+    const ri = TR_RNG.findIndex((v, i) => i < TR_RNG.length - 1 && d > v && d <= TR_RNG[i + 1] + 1e-9);
+    if (ri < 0 || d <= 6) throw new Error('本页的锯齿形螺纹公差只做到公称直径 355 mm（中径公差表的最后一段）');
+    const it = IT910.find(r => d <= r[0] + 1e-9);
+    const ac = 0.117767 * P, h3 = 0.867767 * P, d2 = d - 0.75 * P, d3 = d - 1.735534 * P, D1 = d - 1.5 * P, R = 0.124271 * P;
+    const std = BT_SER.find(r => r[0] === d && r.slice(2).includes(P));
+    if (!std) W.push('不是 GB/T 13576.2 系列中的直径 / 螺距组合' + (TRT[ri + '/' + P] ? '（公差按同一直径段的表值）' : ''));
+    const k = ri + '/' + P, t = TRT[k], fm = n >= 5 ? 1.6 : TR_MULTI[n], gi = gr - 7;
+    const es = ext ? (pos === 'c' ? pv[0] : (P === 12 ? 170 : pv[1])) : 0;
+    let T2, T3 = null, src = 'table';
+    if (t) { T2 = ext ? (gi === 2 && BT_TD2_9[k] ? BT_TD2_9[k] : t.Td2[gi]) : t.TD2[gi]; if (ext) T3 = (pos === 'c' ? t.c : t.e)[gi]; }
+    else {
+      const t6 = 90 * Math.pow(P, 0.4) * Math.pow(Math.sqrt(TR_RNG[ri] * TR_RNG[ri + 1]), 0.1), kk = [1.25, 1.6, 2][gi];
+      T2 = roundR40(kk * t6 * (ext ? 1 : 1.32)); if (ext) T3 = Math.round(1.25 * T2 + es); src = 'formula';
+      W.push('公差表中没有直径 ' + TR_RNG[ri] + '～' + TR_RNG[ri + 1] + ' mm 段的螺距 ' + P + ' mm：中径公差按公式估算（不是表值），小径公差 = 1.25Td₂ + |es|');
+    }
+    const T2n = n > 1 ? Math.round(T2 * fm) : T2, r3_ = v => Math.round(v * 1000) / 1000;
+    const out = { std: 'B', d, P, n, Ph: n * P, side: ext ? 'ext' : 'int', cls: gr + pos, gr, pos, ac, H: 1.587911 * P, H1: 0.75 * P, h3, d2, D2: d2, d3, D1, R, crest: 0.263840 * P,
+      rng: [TR_RNG[ri], TR_RNG[ri + 1]], fm, src, W, std2: !!std, ser: std ? std[1] : 0, pref: std ? (std.length === 5 ? std[3] === P : (d === 10 || d === 12 || d === 14 ? P === (d === 10 ? 2 : 3) : d <= 20 ? P === 4 : false)) : false };
+    if (ext) Object.assign(out, { es: -es, Td: it[1], Td2: T2n, Td2s: T2, Td3: T3, dmax: d, dmin: r3_(d - it[1] / 1000), d2max: r3_(d2 - es / 1000), d2min: r3_(d2 - es / 1000 - T2n / 1000), d3max: r3_(d3), d3min: r3_(d3 - T3 / 1000) });
+    else Object.assign(out, { TD: it[2], TD1: pv[2], TD2: T2n, TD2s: T2, Dmin: d, Dmax: r3_(d + it[2] / 1000), D2min: r3_(d2), D2max: r3_(d2 + T2n / 1000), D1min: r3_(D1), D1max: r3_(D1 + pv[2] / 1000) });
+    return out;
+  }
+  window.TS = { tapD, tapNPT, tapNPS, NPSTAP, GB968, gb968Row, tapHtol, tapPipe, tapT, tapAngle, tapPitch, TAPUSE, FLEAD, tapISO, tapH, tapDrill, CHAMF, TAPK, millEnvelope, mj, unj, whit, acme, trap, buttress, BT_SER, trPref, TR_SER, TR_P, TRT, MJ_LIST, WHIT, ACMES, he4, pipeG, pipeR, pipeNPT, P55, R7, NPT, NPSC, NPSF, tolG, metric, unified, seriesOf, COARSE, FINE, UNLIST, rngOf, tolM, devM, TLE, RNG, r4, r3, roundR40 };
 })();
