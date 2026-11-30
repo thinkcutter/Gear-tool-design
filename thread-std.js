@@ -434,9 +434,26 @@
   function millEnvelope(o) {
     const P = +o.P, n = Math.max(1, Math.round(o.n || 1)), L = n * P, sg = o.hand === 'L' ? -1 : 1, p = sg * L / (2 * Math.PI);
     const b = o.beta * Math.PI / 180, tb = Math.tan(b), sb = Math.sin(b), ext = o.side === 'ext', Rr = Math.max(0, +o.Rr || 0), r2 = +o.r2, rroot = +o.rroot, rlim = +o.rlim;
-    let hw;
-    if (!ext) { const rv = r2 + (P / 4) / tb, rc = rv - Rr / sb, rt = rc + Rr * sb; hw = r => (Rr > 0 && r >= rt) ? Math.sqrt(Math.max(0, Rr * Rr - (r - rc) ** 2)) : P / 4 - (r - r2) * tb; }
+    let hw, wL, wR, asym = o.betaL != null && o.betaR != null && (o.forceAsym || +o.betaL !== +o.betaR || +(o.RrL || 0) !== +(o.RrR || 0));
+    const tLa = asym ? Math.tan(o.betaL * Math.PI / 180) : tb, tRa = asym ? Math.tan(o.betaR * Math.PI / 180) : tb;
+    if (asym) {
+      // 不对称槽形（锯齿形、骨钉）：中径处槽宽 P/2（左边缘 −P/4、右边缘 +P/4），两侧各自的牙侧角和牙底圆弧；圆弧放不下时按比例缩小
+      const side = (t, R, sgn) => {   // 返回该侧边缘 z(r)（sgn = −1 左、+1 右）及牙底处圆弧端点 z
+        const q = Math.sqrt(1 + t * t), rc = ext ? rroot + R : rroot - R;
+        const zcL = sgn < 0 ? R * q - P / 4 - (ext ? 1 : -1) * (rc - r2) * t : -(R * q - P / 4 - (ext ? 1 : -1) * (rc - r2) * t);
+        const rt = ext ? rc - R * t / q : rc + R * t / q;
+        const line = r => sgn * (P / 4 + (ext ? 1 : -1) * (r - r2) * t);
+        return { zc: zcL, rt, f: r => (R > 0 && (ext ? r <= rt : r >= rt)) ? zcL + sgn * Math.sqrt(Math.max(0, R * R - (r - rc) ** 2)) : line(r) };
+      };
+      let k = 1, RL = Math.max(0, +o.RrL || 0), RR = Math.max(0, +o.RrR || 0);
+      const fit = kk => side(tLa, RL * kk, -1).zc <= side(tRa, RR * kk, 1).zc + 1e-9 * P;
+      if (!fit(1)) { let a = 0, b2 = 1; for (let it = 0; it < 60; it++) { const m = (a + b2) / 2; if (fit(m)) a = m; else b2 = m; } k = a; }
+      const SL = side(tLa, RL * k, -1), SR = side(tRa, RR * k, 1); wL = r => -SL.f(r); wR = r => SR.f(r); hw = r => (wL(r) + wR(r)) / 2;
+      for (const S of [SL, SR]) if (ext ? S.rt > rlim : S.rt < rlim) throw new Error('牙底圆弧太大，超出了牙侧（牙侧直线段长度不够），请检查牙型数据');
+    }
+    else if (!ext) { const rv = r2 + (P / 4) / tb, rc = rv - Rr / sb, rt = rc + Rr * sb; hw = r => (Rr > 0 && r >= rt) ? Math.sqrt(Math.max(0, Rr * Rr - (r - rc) ** 2)) : P / 4 - (r - r2) * tb; }
     else { const rv = r2 - (P / 4) / tb, rc = rv + Rr / sb, rt = rc - Rr * sb; hw = r => (Rr > 0 && r <= rt) ? Math.sqrt(Math.max(0, Rr * Rr - (r - rc) ** 2)) : P / 4 + (r - r2) * tb; }
+    if (!asym) { wL = hw; wR = hw; }
     const rho = o.Dt / 2, e = ext ? rroot + rho : rroot - rho, depth = Math.abs(rroot - rlim);
     if (!(rho > 0)) throw new Error('请填写刀具直径');
     if (!ext && e <= 0) throw new Error('刀具直径不能大于槽底直径');
@@ -449,21 +466,38 @@
       for (let j = 0; j <= N; j++) {
         const ps = -Math.PI + 2 * Math.PI * j / N, x = e + rh * Math.cos(ps), y = rh * Math.sin(ps), r = Math.hypot(x, y);
         if (!ext && (r < rlim || r > rroot + 1e-9)) continue; if (ext && (r > rlim || r < rroot - 1e-9)) continue;
-        const th = Math.atan2(y, x), c0 = p * th, c = c0 - P * Math.round(c0 / P), h = hw(r);
-        if (c - h > fL) { fL = c - h; tL = th; } if (c + h < fR) { fR = c + h; tR = th; }
+        const th = Math.atan2(y, x), c0 = p * th, c = c0 - P * Math.round(c0 / P), hl = wL(r), hr = wR(r);
+        if (c - hl > fL) { fL = c - hl; tL = th; } if (c + hr < fR) { fR = c + hr; tR = th; }
       }
-      const r0 = ext ? e - rh : e + rh, h0 = hw(r0);
-      rows.push({ rho: rh, r0, zL: fL, zR: fR, h0, dL: fL + h0, dR: h0 - fR, thL: tL * 180 / Math.PI, thR: tR * 180 / Math.PI });
+      const r0 = ext ? e - rh : e + rh, h0L = wL(r0), h0R = wR(r0);
+      rows.push({ rho: rh, r0, zL: fL, zR: fR, h0: (h0L + h0R) / 2, h0L, h0R, dL: fL + h0L, dR: h0R - fR, thL: tL * 180 / Math.PI, thR: tR * 180 / Math.PI });
     }
-    const dmax = Math.max(...rows.map(q => Math.max(q.dL, q.dR)));
+    const dmax = Math.max(...rows.map(q => Math.max(q.dL, q.dR))), dmaxL = Math.max(...rows.map(q => q.dL)), dmaxR = Math.max(...rows.map(q => q.dR));
     // 用螺纹轴向牙型直接做刀（不修正）时，牙侧轴向多切 dmax（每侧），中径约大（内）/ 小（外）2·dmax / tanβ
     // 解析近似（小角度展开）：刀具截圆 ρ 与螺纹半径 R 相切、中心距 c（内螺纹 c = R − ρ，外螺纹 c = R + ρ），
     //   轴向过切 = pθ − tanβ·R·c·θ²/(2ρ)，最大值 ΔL = p²ρ / (2·tanβ·R·c) = Ph²·ρ / (8π²·tanβ·R·c)（Ingersoll 铣削手册的公式）
-    const fAx = rows.map(q => L * L * q.rho / (8 * Math.PI * Math.PI * tb * q.r0 * Math.abs(ext ? q.r0 + q.rho : q.r0 - q.rho)));
+    const tmin = Math.min(tLa, tRa), fAx = rows.map(q => L * L * q.rho / (8 * Math.PI * Math.PI * tmin * q.r0 * Math.abs(ext ? q.r0 + q.rho : q.r0 - q.rho)));
     const fmax = Math.max(...fAx.filter(v => isFinite(v)));
     // 刀具厂常用的保守估算：内螺纹取 R = 底孔半径、r = 刀具半径（Ingersoll 手册；可复现 Sandvik M30×3 的 0.07 / 0.01 mm）
-    const fCons = ext ? null : L * L * rho / (8 * Math.PI * Math.PI * tb * (rlim - rho) * rlim);
-    return { e, rho, L, p, rows, dmax, dD2: 2 * dmax / tb, ratio: o.Dt / (2 * (ext ? rlim : rroot)), hw, fmax, fCons };
+    const fCons = ext ? null : L * L * rho / (8 * Math.PI * Math.PI * tmin * (rlim - rho) * rlim);
+    // 残留牙型误差（独立核算）：把修正后的刃形（回转体，刃形按表中各行线性插值）随刀心沿螺旋线扫掠，在螺纹 θ = 0 的轴截面上
+    //   求实际切出的槽边界，与目标槽比较（轴向，正值 = 牙侧上留料 / 欠切，负值 = 过切）。“不过切的最大刃形”只保证每一圈刃口在某一点
+    //   与螺旋面相切；牙侧接近径向（3°、5°）或刀径比大时，切点会集中在牙顶边界附近，牙侧中下部切不到，残留误差不能靠修正刃形消除。
+    const srt = rows.slice().sort((u, v) => u.rho - v.rho), rMin = srt[0].rho, rMax = srt[srt.length - 1].rho;
+    const prof = rh => { if (rh < rMin - 1e-12 || rh > rMax + 1e-12) return null; let lo = 0, hi = srt.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (srt[m].rho <= rh) lo = m; else hi = m; }
+      const u = srt[lo], v = srt[hi], t = v.rho > u.rho ? (rh - u.rho) / (v.rho - u.rho) : 0; return [u.zL + (v.zL - u.zL) * t, u.zR + (v.zR - u.zR) * t]; };
+    const KR = 40, NS = 3000, res = [], r0b = Math.min(rroot, rlim);
+    for (let i = 1; i < KR; i++) {
+      const r = r0b + depth * i / KR, cm = (r * r + e * e - rMax * rMax) / (2 * r * e), phm = cm <= -1 ? Math.PI : Math.acos(Math.min(1, cm));
+      let lo = Infinity, hi = -Infinity;
+      for (let j = -NS; j <= NS; j++) { const ph = phm * j / NS, cx = e * Math.cos(ph), cy = e * Math.sin(ph), q = prof(Math.hypot(r - cx, cy)); if (!q) continue; const zc = p * ph; if (zc + q[0] < lo) lo = zc + q[0]; if (zc + q[1] > hi) hi = zc + q[1]; }
+      if (isFinite(lo)) res.push({ r, uL: lo + wL(r), uR: wR(r) - hi });
+    }
+    const resL = Math.max(0, ...res.map(q => q.uL)), resR = Math.max(0, ...res.map(q => q.uR)), resOver = Math.max(0, ...res.map(q => -Math.min(q.uL, q.uR)));
+    const at = (k, r) => { for (let i = 0; i + 1 < res.length; i++) { const u = res[i], v = res[i + 1]; if ((u.r - r) * (v.r - r) <= 0) return u[k] + (v[k] - u[k]) * (r - u.r) / (v.r - u.r); } return null; };
+    const resL2 = at('uL', r2), resR2 = at('uR', r2), resD2 = resL2 != null && resR2 != null ? 2 * (resL2 + resR2) / (tLa + tRa) : null;
+    // 中径误差：两侧轴向多切 δL、δR，槽宽在中径线处增加 δL + δR，中径变化 = 2(δL + δR)/(tanβL + tanβR)（对称时即 2δ/tanβ）
+    return { e, rho, L, p, rows, dmax, dmaxL, dmaxR, asym, wL, wR, tL: tLa, tR: tRa, res, resL, resR, resOver, resL2, resR2, resD2, dD2: asym ? 2 * (dmaxL + dmaxR) / (tLa + tRa) : 2 * dmax / tb, ratio: o.Dt / (2 * (ext ? rlim : rroot)), hw, fmax, fCons };
   }
 
   // ---------------- 丝锥 ----------------
@@ -687,13 +721,16 @@
     else Object.assign(out, { TD1: pv[2], TD2: T2n, TD2s: T2, D4min: r3_(D4), D2min: r3_(d2), D2max: r3_(d2 + T2n / 1000), D1min: r3_(D1), D1max: r3_(D1 + pv[2] / 1000) });
     return out;
   }
-  // ---------------- 锯齿形（3°、30°）螺纹 B（GB/T 13576.1～.4-2008；DIN 513-1～3） ----------------
-  // 系列：10～300 与梯形螺纹 GB/T 5796.2 第一、二系列相同行（B10 只有 P2），另有 320、340（GB/T 13576.2）
-  const BT_SER = TR_SER.filter(r => r[0] >= 10 && r[1] < 3).map(r => r[0] === 10 ? [10, 1, 2] : r).concat([[320, 2, 44, 12], [340, 1, 44, 12]]);
-  // ISO 286 标准公差 IT9 / IT10（µm），尺寸段上限 mm：内螺纹大径 D 按 IT10（H10），外螺纹大径 d 按 IT9（h9）
-  const IT910 = [[10, 36, 58], [18, 43, 70], [30, 52, 84], [50, 62, 100], [80, 74, 120], [120, 87, 140], [180, 100, 160], [250, 115, 185], [315, 130, 210], [400, 140, 230]];
-  // DIN 513-3 与 ISO 2903:1993 相同、与 GB/T 5796.4 不同的三处：e 偏差 P12 为 −170；Td2 9 级 11.2～22.4/P4 为 400、22.4～45/P12 为 710
-  const BT_TD2_9 = { '1/4': 400, '2/12': 710 };
+  // ---------------- 锯齿形（3°、30°）螺纹 B（GB/T 13576.1～.4-2008） ----------------
+  // 系列：GB/T 13576.2-2008 表 1（嘉立创 FA 机械设计手册转载），10～640 mm；[公称直径, 系列, 螺距…]
+  const BT_SER = TR_SER.filter(r => r[0] >= 10 && r[0] !== 11).map(r => r[0] === 10 ? [10, 1, 2] : r).concat([[320, 2, 44, 12], [340, 1, 44, 12], [360, 2, 12], [380, 1, 12], [400, 2, 12],
+    [420, 1, 18], [440, 2, 18], [460, 1, 18], [480, 2, 18], [500, 1, 18], [520, 2, 24], [540, 1, 24], [560, 2, 24], [580, 1, 24], [600, 2, 24], [620, 1, 24], [640, 2, 24]]);
+  // GB/T 13576.4-2008 表 3：大径定心用大径公差（µm），内 H10、外 h9；尺寸段上限 mm
+  const IT910 = [[10, 36, 58], [18, 43, 70], [30, 52, 84], [50, 62, 100], [80, 74, 120], [120, 87, 140], [180, 100, 160], [250, 115, 185], [315, 130, 210], [400, 140, 230], [500, 155, 250], [630, 175, 280], [800, 200, 320]];
+  // 5.6～355 mm 的中径、小径公差和旋合长度与梯形螺纹 GB/T 5796.4 表逐项相同（616 项对比，仅手册转载的 22.4～45/P6 Td₂ 7 级一处印成 355，按同行小径公差 655 = 1.25×335 + 236 应为 335）；
+  // 355～640 mm 段为锯齿形独有：TD2 7,8,9 | Td2 7,8,9 | Td3 c7,c8,c9 | Td3 e7,e8,e9 | N 下限, N 上限
+  const BT640 = { 12: [[760, 950, 1200], [560, 710, 900], [1035, 1223, 1460], [870, 1058, 1295], [87, 260]], 18: [[900, 1120, 1400], [670, 850, 1060], [1238, 1462, 1725], [1038, 1263, 1525], [132, 390]],
+    24: [[950, 1180, 1480], [710, 900, 1120], [1363, 1600, 1875], [1124, 1361, 1636], [174, 520]], 44: [[1290, 1610, 2000], [950, 1220, 1520], [1818, 2155, 2530], [1503, 1840, 2215], [319, 950]] };
   function buttress(o) {   // o: { d, P, side, cls: '7e'|'8e'|'7c'|'8c'|'9c'|'9e'|'7H'|'8H'|'9H', n }
     const d = +o.d, P = +o.P, ext = o.side !== 'int', n = Math.max(1, Math.round(+o.n || 1)), W = [];
     if (!(d > 0 && P > 0)) throw new Error('请填写公称直径和螺距');
@@ -701,28 +738,29 @@
     if (!m) throw new Error(ext ? '外螺纹中径公差带为 7e、8e、7c、8c、9c、9e' : '内螺纹中径公差带为 7H、8H、9H');
     const gr = +m[1], pos = ext ? m[2] : 'H', pv = TR_P[P];
     if (!pv || P < 2) throw new Error('锯齿形螺纹的公差只规定了螺距 2～44 mm（' + Object.keys(TR_P).filter(p => +p >= 2).join('、') + '）');
-    const ri = TR_RNG.findIndex((v, i) => i < TR_RNG.length - 1 && d > v && d <= TR_RNG[i + 1] + 1e-9);
-    if (ri < 0 || d <= 6) throw new Error('本页的锯齿形螺纹公差只做到公称直径 355 mm（中径公差表的最后一段）');
+    const RNG = TR_RNG.concat([640]), ri = RNG.findIndex((v, i) => i < RNG.length - 1 && d > v && d <= RNG[i + 1] + 1e-9);
+    if (ri < 0) throw new Error('GB/T 13576.4 的公差表适用于公称直径 5.6～640 mm');
     const it = IT910.find(r => d <= r[0] + 1e-9);
     const ac = 0.117767 * P, h3 = 0.867767 * P, d2 = d - 0.75 * P, d3 = d - 1.735534 * P, D1 = d - 1.5 * P, R = 0.124271 * P;
-    const std = BT_SER.find(r => r[0] === d && r.slice(2).includes(P));
-    if (!std) W.push('不是 GB/T 13576.2 系列中的直径 / 螺距组合' + (TRT[ri + '/' + P] ? '（公差按同一直径段的表值）' : ''));
-    const k = ri + '/' + P, t = TRT[k], fm = n >= 5 ? 1.6 : TR_MULTI[n], gi = gr - 7;
-    const es = ext ? (pos === 'c' ? pv[0] : (P === 12 ? 170 : pv[1])) : 0;
+    const std = BT_SER.find(r => r[0] === d && r.slice(2).includes(P)), k = ri + '/' + P;
+    const big = ri === 6, b = big ? BT640[P] : null, t = big ? (b ? { TD2: b[0], Td2: b[1], c: b[2], e: b[3], N: b[4] } : null) : TRT[k], fm = n >= 5 ? 1.6 : TR_MULTI[n], gi = gr - 7;
+    if (!std) W.push('不是 GB/T 13576.2 系列中的直径 / 螺距组合' + (t ? '（公差按同一直径段的表值）' : ''));
+    const es = ext ? (pos === 'c' ? pv[0] : pv[1]) : 0;
     let T2, T3 = null, src = 'table';
-    if (t) { T2 = ext ? (gi === 2 && BT_TD2_9[k] ? BT_TD2_9[k] : t.Td2[gi]) : t.TD2[gi]; if (ext) T3 = (pos === 'c' ? t.c : t.e)[gi]; }
-    else {
-      const t6 = 90 * Math.pow(P, 0.4) * Math.pow(Math.sqrt(TR_RNG[ri] * TR_RNG[ri + 1]), 0.1), kk = [1.25, 1.6, 2][gi];
-      T2 = roundR40(kk * t6 * (ext ? 1 : 1.32)); if (ext) T3 = Math.round(1.25 * T2 + es); src = 'formula';
-      W.push('公差表中没有直径 ' + TR_RNG[ri] + '～' + TR_RNG[ri + 1] + ' mm 段的螺距 ' + P + ' mm：中径公差按公式估算（不是表值），小径公差 = 1.25Td₂ + |es|');
+    if (t) { T2 = (ext ? t.Td2 : t.TD2)[gi]; if (ext) T3 = (pos === 'c' ? t.c : t.e)[gi]; }
+    else {   // GB/T 13576.4 第 9 章：Td2(6) = 90P^0.4·d^0.1（d 取直径段几何平均值），Td2 7/8/9 = 1.25/1.6/2 × Td2(6)，TD2 7/8/9 = 1.7/2.12/2.65 × Td2(6)，R40 圆整；Td3 = 1.25Td2 + |es|
+      const t6 = 90 * Math.pow(P, 0.4) * Math.pow(Math.sqrt(RNG[ri] * RNG[ri + 1]), 0.1);
+      T2 = roundR40((ext ? [1.25, 1.6, 2] : [1.7, 2.12, 2.65])[gi] * t6); if (ext) T3 = Math.round(1.25 * T2 + es); src = 'formula';
+      W.push('公差表中没有直径 ' + RNG[ri] + '～' + RNG[ri + 1] + ' mm 段的螺距 ' + P + ' mm：中径公差按 GB/T 13576.4 第 9 章公式计算（不是表值），小径公差 = 1.25Td₂ + |es|');
     }
     const T2n = n > 1 ? Math.round(T2 * fm) : T2, r3_ = v => Math.round(v * 1000) / 1000;
-    const out = { std: 'B', d, P, n, Ph: n * P, side: ext ? 'ext' : 'int', cls: gr + pos, gr, pos, ac, H: 1.587911 * P, H1: 0.75 * P, h3, d2, D2: d2, d3, D1, R, crest: 0.263840 * P,
-      rng: [TR_RNG[ri], TR_RNG[ri + 1]], fm, src, W, std2: !!std, ser: std ? std[1] : 0, pref: std ? (std.length === 5 ? std[3] === P : (d === 10 || d === 12 || d === 14 ? P === (d === 10 ? 2 : 3) : d <= 20 ? P === 4 : false)) : false };
+    const out = { std: 'B', d, P, n, Ph: n * P, side: ext ? 'ext' : 'int', cls: gr + pos, gr, pos, ac, H: 1.587911 * P, H1: 0.75 * P, h3, d2, D2: d2, d3, D1, R, crest: 0.263841 * P,
+      rng: [RNG[ri], RNG[ri + 1]], N: t ? t.N : null, fm, src, W, std2: !!std, ser: std ? std[1] : 0, big };
     if (ext) Object.assign(out, { es: -es, Td: it[1], Td2: T2n, Td2s: T2, Td3: T3, dmax: d, dmin: r3_(d - it[1] / 1000), d2max: r3_(d2 - es / 1000), d2min: r3_(d2 - es / 1000 - T2n / 1000), d3max: r3_(d3), d3min: r3_(d3 - T3 / 1000) });
     else Object.assign(out, { TD: it[2], TD1: pv[2], TD2: T2n, TD2s: T2, Dmin: d, Dmax: r3_(d + it[2] / 1000), D2min: r3_(d2), D2max: r3_(d2 + T2n / 1000), D1min: r3_(D1), D1max: r3_(D1 + pv[2] / 1000) });
     return out;
   }
+
   // ---------------- 骨钉螺纹 HA / HB（ISO 5835:1991 表 2、表 4 = ASTM F543-17 表 A5.2、A5.4） ----------------
   // [螺纹直径 d1, 芯径 d5, 芯径公差（下偏差，上偏差 0）, 牙顶宽 e, 螺距 P, r4（35°/25° 一侧牙底圆弧）, r5（3°/5° 一侧）]；d1 公差均为 0 / −0.15
   const BONE = {
@@ -741,7 +779,7 @@
   // ---------------- 小螺纹 S（GB/T 15054.1/.2-2018 = ISO 1501:2009）与统一小螺纹 UNM（ASME B1.10M-2004） ----------------
   // 系列：[公称直径, 螺距, 系列(1/2)]
   const MINI = [[0.3, 0.08, 1], [0.35, 0.09, 2], [0.4, 0.1, 1], [0.45, 0.1, 2], [0.5, 0.125, 1], [0.55, 0.125, 2], [0.6, 0.15, 1], [0.7, 0.175, 2], [0.8, 0.2, 1], [0.9, 0.225, 2], [1, 0.25, 1], [1.1, 0.25, 2], [1.2, 0.25, 1], [1.4, 0.3, 2]];
-  // ISO 1501 表 4、表 6（µm，P 0.25、0.3 按 GB/T 15054.2 极限尺寸表反推）：[G 的 EI, TD2(3), TD2(4), TD1(5), TD1(6), Td(3), Td2(5), Td3(4)]
+  // ISO 1501 表 4、表 6（µm；P 0.25、0.3 已与 JIS B 0201:2017 附属書 A 表 A.2、A.3 核对）：[G 的 EI, TD2(3), TD2(4), TD1(5), TD1(6), Td(3), Td2(5), Td3(4)]
   const MINI_T = { 0.08: [6, 14, 20, 17, null, 16, 20, 20], 0.09: [6, 16, 22, 22, null, 18, 22, 22], 0.1: [6, 18, 24, 26, 38, 20, 24, 24], 0.125: [8, 18, 26, 35, 55, 20, 26, 28],
     0.15: [8, 20, 28, 46, 66, 25, 28, 32], 0.175: [10, 22, 32, 53, 73, 25, 32, 36], 0.2: [10, 26, 36, 57, 77, 30, 36, 40], 0.225: [10, 30, 40, 61, 81, 30, 40, 44], 0.25: [12, 32, 44, 65, 85, 35, 44, 48], 0.3: [12, 38, 50, 73, 93, 40, 50, 56] };
   function mini(o) {   // o: { std: 'S'|'UNM', d, side, cls }
