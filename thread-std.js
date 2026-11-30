@@ -698,5 +698,20 @@
     else Object.assign(out, { TD: it[2], TD1: pv[2], TD2: T2n, TD2s: T2, Dmin: d, Dmax: r3_(d + it[2] / 1000), D2min: r3_(d2), D2max: r3_(d2 + T2n / 1000), D1min: r3_(D1), D1max: r3_(D1 + pv[2] / 1000) });
     return out;
   }
-  window.TS = { tapD, tapNPT, tapNPS, NPSTAP, GB968, gb968Row, tapHtol, tapPipe, tapT, tapAngle, tapPitch, TAPUSE, FLEAD, tapISO, tapH, tapDrill, CHAMF, TAPK, millEnvelope, mj, unj, whit, acme, trap, buttress, BT_SER, trPref, TR_SER, TR_P, TRT, MJ_LIST, WHIT, ACMES, he4, pipeG, pipeR, pipeNPT, P55, R7, NPT, NPSC, NPSF, tolG, metric, unified, seriesOf, COARSE, FINE, UNLIST, rngOf, tolM, devM, TLE, RNG, r4, r3, roundR40 };
+  // ---------------- 骨钉螺纹 HA / HB（ISO 5835:1991 表 2、表 4 = ASTM F543-17 表 A5.2、A5.4） ----------------
+  // [螺纹直径 d1, 芯径 d5, 芯径公差（下偏差，上偏差 0）, 牙顶宽 e, 螺距 P, r4（35°/25° 一侧牙底圆弧）, r5（3°/5° 一侧）]；d1 公差均为 0 / −0.15
+  const BONE = {
+    HA: { '1.5': [1.5, 1.1, 0.10, 0.1, 0.5, 0.3, 0.1], '2': [2.0, 1.3, 0.10, 0.1, 0.6, 0.4, 0.1], '2.7': [2.7, 1.9, 0.15, 0.1, 1.0, 0.6, 0.2], '3.5': [3.5, 2.4, 0.15, 0.1, 1.25, 0.8, 0.2],
+      '4': [4.0, 2.9, 0.15, 0.1, 1.5, 0.8, 0.2], '4.5': [4.5, 3.0, 0.15, 0.1, 1.75, 1.0, 0.3], '5': [5.0, 3.5, 0.15, 0.1, 1.75, 1.0, 0.3] },
+    HB: { '4': [4.0, 1.9, 0.15, 0.1, 1.75, 0.8, 0.3], '6.5': [6.5, 3.0, 0.15, 0.2, 2.75, 1.2, 0.8] } };
+  function bone(o) {   // o: { type: 'HA'|'HB', size }
+    const ty = o.type === 'HB' ? 'HB' : 'HA', B = (BONE[ty] || {})[String(o.size)];
+    if (!B) throw new Error('ISO 5835 没有 ' + ty + ' ' + o.size + '（HA：1.5、2、2.7、3.5、4、4.5、5；HB：4、6.5）');
+    const [d1, d5, t5, e, P, r4, r5] = B, al = ty === 'HA' ? 35 : 25, be = ty === 'HA' ? 3 : 5, h = (d1 - d5) / 2;
+    const ta = Math.tan(al * Math.PI / 180), tb = Math.tan(be * Math.PI / 180), root = P - e - h * (ta + tb);
+    const used = r4 * Math.tan((90 - al) / 2 * Math.PI / 180) + r5 * Math.tan((90 - be) / 2 * Math.PI / 180);
+    return { std: ty, size: String(o.size), d: d1, d1max: d1, d1min: +(d1 - 0.15).toFixed(3), d5max: d5, d5min: +(d5 - t5).toFixed(3), Td1: 0.15, Td5: t5, e, P, r4, r5, al, be, h, root, rootFlat: root - used,
+      prof: ty === 'HA' && d1 <= 2 ? 0.050 : 0.075, side: 'ext', W: [] };
+  }
+  window.TS = { tapD, tapNPT, tapNPS, NPSTAP, GB968, gb968Row, tapHtol, tapPipe, tapT, tapAngle, tapPitch, TAPUSE, FLEAD, tapISO, tapH, tapDrill, CHAMF, TAPK, millEnvelope, mj, unj, whit, acme, trap, buttress, bone, BONE, BT_SER, trPref, TR_SER, TR_P, TRT, MJ_LIST, WHIT, ACMES, he4, pipeG, pipeR, pipeNPT, P55, R7, NPT, NPSC, NPSF, tolG, metric, unified, seriesOf, COARSE, FINE, UNLIST, rngOf, tolM, devM, TLE, RNG, r4, r3, roundR40 };
 })();

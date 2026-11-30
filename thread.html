@@ -119,7 +119,7 @@ header{position:relative}
       <svg class="fig" id="fpar2" viewBox="-100 -4 200 98" style="display:none"></svg>
     </div>
     <div class="ctl">
-      <label>螺纹标准</label><select id="ps"><option value="M">公制普通螺纹 M（ISO 965 / GB/T 197）</option><option value="UN">统一螺纹 UN（ASME B1.1，英制）</option><option value="G">55° 非密封管螺纹 G（ISO 228-1 / GB/T 7307）</option><option value="R">55° 密封管螺纹 R / Rc / Rp（ISO 7-1 / GB/T 7306）</option><option value="NPT">60° 密封管螺纹 NPT / NPSC（ASME B1.20.1 / GB/T 12716）</option><option value="NPTF">干密封管螺纹 NPTF / NPSF（ASME B1.20.3 / GB/T 27944）</option><option value="MJ">航空螺纹 MJ（ISO 5855，公制）</option><option value="UNJ">航空螺纹 UNJ（ASME B1.15 / SAE AS8879，英制）</option><option value="WH">惠氏螺纹 BSW / BSF（BS 84）</option><option value="TR">梯形螺纹 Tr（GB/T 5796 / ISO 2901～2903，30°）</option><option value="B">锯齿形螺纹 B（GB/T 13576 / DIN 513，3°/30°）</option><option value="ACME">梯形螺纹 Acme（ASME B1.5，29°）</option><option value="STUB">短牙 Acme（ASME B1.8）</option></select>
+      <label>螺纹标准</label><select id="ps"><option value="M">公制普通螺纹 M（ISO 965 / GB/T 197）</option><option value="UN">统一螺纹 UN（ASME B1.1，英制）</option><option value="G">55° 非密封管螺纹 G（ISO 228-1 / GB/T 7307）</option><option value="R">55° 密封管螺纹 R / Rc / Rp（ISO 7-1 / GB/T 7306）</option><option value="NPT">60° 密封管螺纹 NPT / NPSC（ASME B1.20.1 / GB/T 12716）</option><option value="NPTF">干密封管螺纹 NPTF / NPSF（ASME B1.20.3 / GB/T 27944）</option><option value="MJ">航空螺纹 MJ（ISO 5855，公制）</option><option value="UNJ">航空螺纹 UNJ（ASME B1.15 / SAE AS8879，英制）</option><option value="WH">惠氏螺纹 BSW / BSF（BS 84）</option><option value="TR">梯形螺纹 Tr（GB/T 5796 / ISO 2901～2903，30°）</option><option value="B">锯齿形螺纹 B（GB/T 13576 / DIN 513，3°/30°）</option><option value="HA">骨钉螺纹 HA / HB（ISO 5835 / ASTM F543）</option><option value="ACME">梯形螺纹 Acme（ASME B1.5，29°）</option><option value="STUB">短牙 Acme（ASME B1.8）</option></select>
       <label>规格</label><select id="pz"></select>
       <div id="pcu" style="display:none">
         <label id="pdl">大径 d（mm）</label><input id="pd" type="number" step="any" value="10">
@@ -1212,13 +1212,14 @@ const PCLS = {
   NPT: { ext: [['NPT', 'NPT 圆锥外螺纹']], int: [['NPT', 'NPT 圆锥内螺纹'], ['NPSC', 'NPSC 管接头圆柱内螺纹']] },
   NPTF: { ext: [['NPTF', 'NPTF 干密封圆锥外螺纹']], int: [['NPTF', 'NPTF 干密封圆锥内螺纹'], ['NPSF', 'NPSF 燃油圆柱内螺纹']] }
 };
-const NEWS = ['MJ', 'UNJ', 'WH', 'TR', 'B', 'ACME', 'STUB'], isNew = std => NEWS.includes(std);
+const NEWS = ['MJ', 'UNJ', 'WH', 'TR', 'B', 'HA', 'ACME', 'STUB'], isNew = std => NEWS.includes(std);
 const CLS2 = {
   MJ: { ext: [['4h6h', '4h6h（ISO 5855-2 表 2）']], int: [['', '按 ISO 5855-2 表 2（D ≤ 5 为 4H6H，D ≥ 6 为 4H5H）'], ['4H5H', '4H5H'], ['4H6H', '4H6H']] },
   UNJ: { ext: [['3A', '3A']], int: [['3B', '3B']] },
   WH: { ext: [['medium', '中等级 Medium'], ['close', '精密级 Close'], ['free', '松级 Free']], int: [['medium', '中等级 Medium'], ['normal', '普通级 Normal']] },
   TR: { ext: [['7e', '7e（中等精度，N 旋合）'], ['8e', '8e（中等精度，L 旋合）'], ['8c', '8c（粗糙，N 旋合）'], ['9c', '9c（粗糙，L 旋合）'], ['7c', '7c'], ['9e', '9e']], int: [['7H', '7H（中等精度，N 旋合）'], ['8H', '8H（中等 L / 粗糙 N）'], ['9H', '9H（粗糙，L 旋合）']] },
   B: { ext: [['7e', '7e'], ['8e', '8e'], ['7c', '7c'], ['8c', '8c'], ['9c', '9c'], ['9e', '9e']], int: [['7H', '7H'], ['8H', '8H'], ['9H', '9H']] },
+  HA: { ext: [['', 'ISO 5835 / ASTM F543（只有一种公差）']], int: [['', '骨钉只有外螺纹']] },
   ACME: { ext: [['2G', '2G'], ['3G', '3G'], ['4G', '4G']], int: [['2G', '2G'], ['3G', '3G'], ['4G', '4G']] },
   STUB: { ext: [['2G', '2G（B1.8 只有一种公差）']], int: [['2G', '2G（B1.8 只有一种公差）']] }
 };
@@ -1230,9 +1231,10 @@ function fillNew(std) {
   else if (std === 'UNJ') { h = ['UNC', 'UNF', 'UNEF'].map(k => og(k.replace('UN', 'UNJ'), ULIST.filter(o => o.ser === k).map(o => op(o.v, o.t.replace(/UN(C|F|EF)$/, 'UNJ$1'))))).join(''); dv = '0.25-28'; }
   else if (std === 'WH') { h = ['BSW', 'BSF'].map(k => og(k === 'BSW' ? 'BSW 粗牙' : 'BSF 细牙', TS.WHIT[k].map(q => op(k + '|' + q.nm, q.nm + ' ' + k + '（' + q.n + ' 牙/in）')))).join(''); dv = 'BSW|1/2'; }
   else if (std === 'TR') { h = [1, 2, 3].map(k => og(['', '第一系列（优先）', '第二系列', '第三系列（新设计不宜选用）'][k], TS.TR_SER.filter(r => r[1] === k).map(r => r.slice(2).map(P => op(r[0] + '|' + P, 'Tr' + r[0] + '×' + P + (TS.trPref(r[0]) === P ? '（优选螺距）' : ''))).join('')))).join(''); dv = '40|7'; }
+  else if (std === 'HA') { h = ['HA', 'HB'].map(t => og(t === 'HA' ? 'HA 皮质骨（浅牙，35°/3°）' : 'HB 松质骨（深牙，25°/5°）', [Object.keys(TS.BONE[t]).map(k => op(t + '|' + k, t + ' ' + k + '（P' + TS.BONE[t][k][4] + '）')).join('')])).join(''); dv = 'HA|4.5'; }
   else if (std === 'B') { h = [1, 2].map(k => og(['', '第一系列（优先）', '第二系列'][k], [TS.BT_SER.filter(r => r[1] === k).map(r => r.slice(2).map(P => op(r[0] + '|' + P, 'B' + r[0] + '×' + P)).join('')).join('')])).join(''); dv = '40|7'; }
   else { h = TS.ACMES.map(q => op(q.D + '-' + q.n, q.nm + '-' + q.n + (std === 'STUB' ? ' Stub Acme' : ' Acme'))).join(''); dv = '1-5'; }
-  const cu = std !== 'WH';
+  const cu = std !== 'WH' && std !== 'HA';
   $('pz').innerHTML = h + (cu ? '<option value="c">自定义（任意大径、螺距）</option>' : ''); $('pz').value = dv;
   const met = std === 'MJ' || std === 'TR' || std === 'B';
   $('pdl').textContent = met ? '大径 d（mm）' : '大径 D（in）'; $('ppl').textContent = met ? '螺距 P（mm）' : '每英寸牙数 n（tpi）';
@@ -1270,6 +1272,7 @@ function readSpec() {
   if (isNew(std)) {
     const o = { std, cls: $('pc').value, n: +$('pn').value, hand: $('ph').value, LE: +$('plei').value || 0, nw: true };
     if (std === 'WH') { const [ser, size] = z.split('|'); return Object.assign(o, { ser, size }); }
+    if (std === 'HA') { const [type, size] = z.split('|'); return Object.assign(o, { type, size }); }
     if (z === 'c') { if (std === 'MJ' || std === 'TR' || std === 'B') { o.d = +$('pd').value; o.P = +$('pp').value; } else { o.d = +$('pd').value; o.tpi = +$('pp').value; } }
     else if (std === 'MJ') { const [d, P] = z.split('x').map(Number); o.d = d; o.P = P; }
     else if (std === 'TR' || std === 'B') { const [d, P] = z.split('|').map(Number); o.d = d; o.P = P; }
@@ -1510,6 +1513,7 @@ function calcNew(S) {
     if (S.std === 'MJ') R = TS.mj({ d: S.d, P: S.P, side, cls: S.cls || undefined });
     else if (S.std === 'UNJ') R = TS.unj({ D: S.d, tpi: S.tpi, cls: side === 'ext' ? '3A' : '3B', LE: S.LE });
     else if (S.std === 'WH') R = TS.whit({ ser: S.ser, size: S.size, side, cls: S.cls, LE: S.LE });
+    else if (S.std === 'HA') { if (side === 'int') throw new Error('ISO 5835 / ASTM F543 只规定骨钉（外螺纹）；骨上的螺孔由配套丝锥攻出，没有内螺纹公差。'); R = TS.bone({ type: S.type, size: S.size }); }
     else if (S.std === 'B') R = TS.buttress({ d: S.d, P: S.P, side, cls: S.cls, n: S.n });
     else if (S.std === 'TR') R = TS.trap({ d: S.d, P: S.P, side, cls: S.cls, n: S.n });
     else R = TS.acme({ D: S.d, tpi: S.tpi, side, cls: S.cls, stub: S.std === 'STUB' });
@@ -1574,6 +1578,22 @@ function calcNew(S) {
       inRow('大径', 'D', '', R.Dmin, '只规定最小值'); inRow('中径', 'D₂', R.D2max, R.D2min, f4(R.TD2));
       inRow('小径', 'D₁', R.D1max, R.D1min, f4(R.TD1), '0.2p + ' + (R.n >= 26 ? '0.004' : R.n >= 22 ? '0.005' : '0.007') + ' in');
     }
+  } else if (S.std === 'HA') {
+    const hb = R.std === 'HB';
+    name = R.std + ' ' + R.size + (S.n > 1 ? '（' + S.n + ' 线）' : '') + (S.hand === 'L' ? ' LH' : '');
+    g(R.std + ' 骨钉螺纹（ISO 5835:1991 表 ' + (hb ? '4' : '2') + ' = ASTM F543-17 表 ' + (hb ? 'A5.4' : 'A5.2') + '）');
+    mmRow('螺纹直径（大径）', 'd₁', R.d1max, R.d1min, '0 / −0.15', '');
+    mmRow('芯径（小径）', 'd₅', R.d5max, R.d5min, '0 / −' + R.Td5.toFixed(2), '');
+    mmRow('螺距', 'P', R.P, '', '', '');
+    mmRow('牙顶宽', 'e', R.e, '', '', '');
+    mmRow('牙侧角（朝钉尖一侧）', 'α', '', '', '', R.al + '°，拧入时先进骨的一侧');
+    mmRow('牙侧角（朝钉头一侧）', 'β', '', '', '', R.be + '°，承受拔出力');
+    mmRow('牙底圆弧（α 一侧）', 'r₄', R.r4, '', '', '');
+    mmRow('牙底圆弧（β 一侧）', 'r₅', R.r5, '', '', '');
+    mmRow('牙高', 'h', R.h, '', '', '(d₁ − d₅)/2，按公称值');
+    notes.push('d₁、d₅、e、P、r₄、r₅、α、β 一起确定理论最大牙型；ISO 5835 建议实际牙型与理论牙型的偏差不超过 ' + R.prof.toFixed(3) + ' mm（' + (R.prof < 0.06 ? 'HA 1.5、HA 2' : hb ? 'HB' : 'HA 2.7～HA 5') + '）。除 d₁、d₅ 外，表中其余尺寸只有公称值。');
+    if (R.rootFlat < 0) notes.push('按公称尺寸构造时，r₄、r₅ 两段圆弧在牙底直线上放不下（差 ' + f3(-R.rootFlat) + ' mm），成形刀页按比例缩小圆弧，两段圆弧在牙底相接。');
+    notes.push('数值已与 ISO 5835:1991 样页（OCR）和 ASTM F543-17 表 A5.2 / A5.4 两个来源逐项对照，一致；HA 4 的螺距是 1.5，HB 4 是 1.75（标准特别注明）。');
   } else if (S.std === 'B') {
     const P = R.P, um = v => v + ' µm', st = R.src === 'table' ? '' : '（公式估算）';
     name = 'B' + R.d + '×' + (R.n > 1 ? R.Ph + '(P' + P + ')' : P) + (S.hand === 'L' ? 'LH' : '') + '-' + R.cls;
@@ -1641,7 +1661,7 @@ function calcNew(S) {
   }
   $('pout').innerHTML = '<caption style="text-align:left;font-weight:700;padding:4px 0 8px">' + name + '</caption>' + head + rows.join('');
   cur.name = name; $('pw').innerHTML = (R.W || []).join('<br>'); $('pnote').innerHTML = notes.join('<br>');
-  if (S.std === 'MJ' || S.std === 'UNJ') drawPar(cur); else if (S.std === 'WH') drawPipe(cur); else if (S.std === 'TR' || S.std === 'B') drawTr(cur); else drawAcme(cur);
+  if (S.std === 'MJ' || S.std === 'UNJ') drawPar(cur); else if (S.std === 'WH') drawPipe(cur); else if (S.std === 'TR' || S.std === 'B') drawTr(cur); else if (S.std === 'HA') drawBone(cur); else drawAcme(cur);
   $('mdt').value = 0;
 }
 function drawTr(C) {
@@ -1663,6 +1683,30 @@ function drawTr(C) {
   tx(svg, -108, -2, '中径线', { fs: 5, a: 'start', fill: 'var(--green)' });
   tx(svg, 0, -yb - 4, bt ? `3° / 30°，H₁ = 0.75P，h₃ = 0.867767P = ${f3(C.h3)} mm，a_c = 0.117767P = ${f3(C.ac)} mm` : `30°，H₁ = 0.5P，h₃ = H₄ = 0.5P + a_c = ${f3(C.h3)} mm，a_c = ${C.ac} mm`, { fs: 5.5 });
   $('fparcap').textContent = '轴向截面设计牙型，真实比例；下方为外螺纹（螺杆），上方为内螺纹（螺母），' + (ext ? '当前为外螺纹（红线）' : '当前为内螺纹（红线）') + (bt ? '。只在外螺纹牙底留间隙 a_c（牙底为 R = 0.124271P 圆弧，图中画成平底）；每个牙较陡的一侧（3°）为承载牙侧。' : '。牙顶与牙底之间留间隙 a_c = ' + C.ac + ' mm，内外螺纹只在牙侧接触。');
+}
+function drawBone(C) {
+  // 轴向截面理论牙型（公称尺寸），钉尖在右：α 牙侧朝右下，β 牙侧朝左；牙底两段圆弧 r₄（α 侧）、r₅（β 侧）
+  const svg = $('fpar'); svg.innerHTML = ''; const P = C.P, h = C.h, ta = TB(C.al), tb = TB(C.be), sc = 200 / (2.2 * P), x0 = -1.1 * P;
+  let k4 = C.r4 * TB((90 - C.al) / 2), k5 = C.r5 * TB((90 - C.be) / 2), rt = C.root, f = rt < k4 + k5 ? rt / (k4 + k5) : 1;
+  const r4 = C.r4 * f, r5 = C.r5 * f; k4 *= f; k5 *= f;
+  const pts = [], add = (x, y) => pts.push([(x * sc).toFixed(2), (-y * sc + h * sc / 2).toFixed(2)]);
+  const fil = (cx, cy, r, a0, a1) => { for (let i = 0; i <= 12; i++) { const a = (a0 + (a1 - a0) * i / 12) * Math.PI / 180; add(cx + r * Math.cos(a), cy + r * Math.sin(a)); } };
+  for (let j = -2; j <= 1; j++) {
+    const s = j * P;   // 牙顶起点
+    add(s, h); add(s + C.e, h);
+    const A = s + C.e + h * ta, Bx = s + P - h * tb;   // α 牙侧落到牙底的交点、β 牙侧的起点
+    // α 侧圆弧：与牙侧、牙底相切，圆心在牙底线上方 r4
+    add(A - k4 * Math.sin(C.al * Math.PI / 180), k4 * Math.cos(C.al * Math.PI / 180));
+    fil(A + k4, r4, r4, 180 + C.al, 270);
+    fil(Bx - k5, r5, r5, 270, 360 - C.be);
+    add(Bx + k5 * Math.sin(C.be * Math.PI / 180), k5 * Math.cos(C.be * Math.PI / 180));
+  }
+  const vis = pts.filter(q => q[0] >= -112 && q[0] <= 112);
+  mk('polygon', { points: vis.map(q => q.join(',')).join(' ') + ` ${vis[vis.length - 1][0]},${(h * sc / 2 + 18).toFixed(1)} ${vis[0][0]},${(h * sc / 2 + 18).toFixed(1)}`, fill: 'var(--steel)', opacity: 0.6 }, svg);
+  mk('polyline', { points: vis.map(q => q.join(',')).join(' '), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 1.2 }, svg);
+  tx(svg, 0, -h * sc / 2 - 6, `${C.std} ${C.size}：α ${C.al}°（朝钉尖） / β ${C.be}°（朝钉头），P ${C.P}，r₄ ${C.r4}，r₅ ${C.r5}`, { fs: 5.5 });
+  tx(svg, 108, h * sc / 2 + 14, '钉尖方向 →', { fs: 5, a: 'end', fill: 'var(--muted)' });
+  $('fparcap').textContent = '轴向截面理论牙型（公称尺寸，真实比例），螺钉材料在下方，钉尖在右。' + (f < 1 ? '公称圆弧在牙底放不下，图中按比例缩小后两段圆弧相接。' : '');
 }
 function drawAcme(C) {
   const svg = $('fpar'); svg.innerHTML = ''; const P = C.P, b = 14.5 * Math.PI / 180, tb = Math.tan(b), h = C.h, sc = 100 / P, ext = C.side === 'ext';
@@ -1740,6 +1784,9 @@ function extProfile(C) {
     const P = C.P * IN, b = 27.5, H = P / (2 * TB(b)), h = 2 * H / 3, sb = Math.sin(b * Math.PI / 180), r = (H / 6) * sb / (1 - sb), d = C.D * IN;
     return { tp: 'cu', d, P, dr: d - 2 * h, a1: b, a2: b, e: 2 * (H / 6) * TB(b), r1: r, r2: r, rc: r, note: `惠氏 55° 圆弧牙型（BS 84）：按“自定义牙型”带入，牙侧角 27.5°，牙顶、牙底圆弧 r = ${f3(r)} mm（0.1373P），车刀连牙顶一起成形。` };
   }
+  if (st === 'HA') {
+    return { tp: C.std === 'HB' ? 'hb' : 'ha', sz: C.size, d: C.d, P: C.P, note: `${C.std} ${C.size} 骨钉牙型：按首页“${C.std === 'HB' ? '骨钉 HB 松质骨螺纹' : '骨钉 HA 皮质骨螺纹'}”带入（ISO 5835 公称牙型：α ${C.al}°、β ${C.be}°、r₄ ${C.r4}、r₅ ${C.r5}、e ${C.e}），芯径按公称值 ${C.d5max} mm；公差 d₅ 0 / −${C.Td5.toFixed(2)}、牙型偏差 ≤ ${C.prof.toFixed(3)} mm。` };
+  }
   if (st === 'B') {
     const P = C.P, d = C.d, d2t = (C.d2max + C.d2min) / 2, d3t = (C.d3max + C.d3min) / 2, e = 0.263840 * P - (C.d2 - d2t) / 2 * (TB(3) + TB(30)), R = C.R;
     return { tp: 'cu', d, P, dr: d3t, a1: 3, a2: 30, e, r1: R, r2: R, rc: 0,
@@ -1775,6 +1822,7 @@ function renderForm() {
   if (ext) {
     const X = extProfile(C); $('fextnote').textContent = X.note;
     let src = `index.html?embed=thread&tp=${X.tp}&d=${+X.d.toFixed(5)}&P=${+X.P.toFixed(6)}&n=${C.S.n}&hand=${C.S.hand}`;
+    if (X.sz) src += '&sz=' + encodeURIComponent(X.sz);
     if (X.tp === 'cu') src += ['dr', 'a1', 'a2', 'e', 'r1', 'r2', 'rc'].map(k => `&${k}=${+X[k].toFixed(6)}`).join('');
     $('fopen').href = src;
     if (src !== lastSrc) { lastSrc = src; $('fif').src = src; }
@@ -1912,7 +1960,7 @@ $('fdxf').onclick = () => {
 // ---------- 螺纹铣刀：三维包络修正刃形、插补、G 代码 ----------
 let MILL = null;
 function millGroove(C, pct) {
-  if (C.S.std === 'B') throw new Error('锯齿形螺纹两侧牙侧角不同（3° / 30°），螺纹铣刀刃形计算目前只支持对称牙型；成形车刀请用“成形刀”页。');
+  if (C.S.std === 'B' || C.S.std === 'HA') throw new Error((C.S.std === 'HA' ? '骨钉螺纹' : '锯齿形螺纹') + '两侧牙侧角不同，螺纹铣刀刃形计算目前只支持对称牙型；成形车刀请用“成形刀”页。');
   // 返回 mm 单位的槽形：{ side, P, beta, r2, rroot, Rr, rlim, note, tol（中径公差 mm）, D（公称直径） }
   const side = C.side;
   if (side === 'int') {
