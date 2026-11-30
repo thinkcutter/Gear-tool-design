@@ -196,6 +196,19 @@ header{position:relative}
   <div class="btns"><button id="mdxf">导出修正刃形 DXF</button><button id="mcopy">复制 G 代码</button></div>
   <pre id="mgc" style="background:var(--chip);border-radius:10px;padding:10px 12px;font-size:13px;overflow-x:auto;white-space:pre"></pre>
   <div class="hint" id="mnote"></div>
+  <h3 style="margin-top:18px">刀具制造补偿（螺旋槽、前角、铲背）</h3>
+  <div class="say">上面的刃形是刀具转一圈扫出的回转轮廓，铣出的螺纹只由它决定。刃口是前刀面与铲背后刀面的交线：有螺旋槽或前角时，刃口上各点不在同一转角，落在铲背的不同高度上，按目标刃形 1:1 磨出的刀，扫出的轮廓会走样（牙型歪斜、牙型角变小）。这里按所选铲背方式算出不补偿时的误差，以及磨削时应修整的刃形。</div>
+  <div class="ctl" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:4px 12px">
+    <div><label>铲背方式</label><select id="mgm"><option value="radial">径向铲背（砂轮轴线平行刀具轴线，按刃形修整）</option><option value="helical">沿螺旋槽方向铲背（铲背量随螺旋槽同步）</option></select></div>
+    <div><label>容屑槽螺旋角 λ（°）/ 旋向</label><div style="display:flex;gap:6px"><input id="mgl" type="number" step="any" value="15"><select id="mgh"><option value="R">右旋槽</option><option value="L">左旋槽</option><option value="0">直槽</option></select></div></div>
+    <div><label>径向前角 γ（°，外圆处）</label><input id="mgg" type="number" step="any" value="5"></div>
+    <div><label>径向后角 α（°，外圆处，铲背）</label><input id="mga" type="number" step="any" value="10"></div>
+  </div>
+  <div class="warn" id="mgw"></div>
+  <div class="tw"><table class="res" id="mgout"></table></div>
+  <div class="tw"><table class="res" id="mgprof"></table></div>
+  <div class="btns"><button id="mgdxf">导出补偿后的磨削刃形 DXF</button></div>
+  <div class="hint" id="mgnote"></div>
 </section>
 </div>
 
@@ -461,6 +474,7 @@ header{position:relative}
   <h2>版本记录</h2>
   <div class="meta">本页依据 GB/T 192、193、196、197、14791，GB/T 5796、13576、7306、7307，ISO 68-1、965-1、228-1、5835 和 ASTM F543 整理，标准原文不一致时以标准为准。</div>
   <ul>
+    <li><b>2026-12-01 螺纹铣刀页加入“刀具制造补偿”</b>：铣出的螺纹由刃口扫出的回转轮廓决定；有螺旋槽、前角时，刃口各点落在铲背的不同高度上，按目标刃形 1:1 磨出的刀会走样。新增两种铲背方式可选（径向铲背 / 沿螺旋槽方向铲背），输入螺旋角、槽旋向、前角、后角，给出不补偿时的牙侧角误差、轴向偏差和对螺纹中径的影响，以及补偿后应磨的刃形（可导出 DXF）。前角滞后角、不补偿牙侧角、补偿正算共 619 项与几何作图和另写的刃口求交程序核对一致；20° 螺旋槽、60° 牙型的畸变量与行业资料（约 1°～2°）一致。</li>
     <li><b>2026-12-01 丝锥页加入日本丝锥中径等级</b>：①YAMAWA P 级（按日本工具工业会 TAS）：A 型（螺距 ≤ 0.6）从 +10 µm 起每级 15 µm，B 型每级 20 µm，C 型（M25 以上粗牙，按 YAMAWA 型别表）上偏差同 B 型、公差 40 µm，适用 M1～M52；P 级只规定中径，样本中大径、小径公差栏为“—”；②OSG OH 级（切削丝锥：螺距 ≤ 0.6 每级 15、0.7～4 每级 20、≥ 4 公差 30 µm，不分直径）和挤压丝锥 OSG RH 级 = YAMAWA G 级（每级 12.7 µm）；③每个等级同时列出同规格 GB/T 968 / GB/T 28253 的 H 级，标出重叠的等级。与 YAMAWA、不二越、OSG 样本表值 79 项核对一致。OH1.5 这类半级厂家没有公布数值，按公式推算并标注。</li>
     <li><b>2026-11-30 补充：锯齿形按国标、螺纹铣刀支持不对称牙型</b>：①找到 GB/T 13576.4-2008 各表（公差、基本偏差、中径 / 小径公差、旋合长度）和第 9 章公式，锯齿形改按国标：外螺纹 e 偏差 P12 为 −160 µm（DIN 513-3 为 −170），大径公差 h9 / H10 只用于大径定心，补上 360～640 mm 规格（P12、18、24、44 的 355～640 段公差）和第三系列；国标全表 760 项对引擎一致（手册转载的 1 处错字另注）。②小螺纹 S 的 P 0.25、0.3 公差已与 JIS B 0201:2017 附属書 A 原表核对，不再是反推值。③螺纹铣刀页支持锯齿形 B（内、外）和骨钉 HA / HB：两侧按各自牙侧角和牙底圆弧做三维包络，可选牙型方向。④螺纹铣刀页新增“残留牙型误差”：把修正刃形沿螺旋线扫掠，独立核算实际切出的牙型；牙侧角小或刀径比大时牙侧靠近槽底的一段切不到，会显示残留量、所在直径和对中径的影响，并给出中径处不再残留的刀具直径。</li>
     <li><b>2026-11-30 新增五类螺纹</b>：①梯形螺纹 Tr（GB/T 5796.1～.4-2022 = ISO 2901～2903）：外 7e / 8e / 7c / 8c / 9c / 9e、内 7H / 8H / 9H，多线中径公差修正系数，旋合长度；与 ISO 2903-2:2025 样页、F-M-S 资料、DIN 103 外 7e / 内 7H 表共 1229 项核对。②锯齿形螺纹 B（GB/T 13576 / DIN 513-3，3°/30°）：内 H、外 c / e，大径 IT10 / IT9；与 DIN 513 7H / 7e 表 308 项核对。③骨钉 HA / HB（ISO 5835 = ASTM F543）。④Acme 定心 2C～4C（ASME B1.5 第 3 章，MH28 表 8b / 8c 627 项）和附录 D 的 5C、6C（表 D1 342 项）。⑤小螺纹 S（GB/T 15054.2-2018 = ISO 1501，150 项）和统一小螺纹 UNM（ASME B1.10M-2004 表 2，168 项）。各类都接上了成形刀页（锯齿形内螺纹车刀按 3° / 30° 不对称刀尖）。</li>
@@ -2164,7 +2178,50 @@ function renderMill() {
   notes.push('表中最后一行是牙顶边界（内螺纹小径 / 外螺纹大径）：该半径的刃口只在边界一点接触，修正量回到 0，刃形在这一段逐渐过渡。');
   notes.push('切入、切出用径向直线（切入进给减半）；程序里没有刀具半径补偿，刀心半径 e 已按刀具直径算好，换刀或刀具磨损时要重算。多齿刀的齿距等于螺距 P。');
   $('mw').innerHTML = W.join('<br>'); $('mnote').innerHTML = notes.join('<br>');
+  renderGrind();
 }
+let GRIND = null;
+function renderGrind() {
+  GRIND = null; $('mgw').textContent = ''; $('mgout').innerHTML = ''; $('mgprof').innerHTML = ''; $('mgnote').innerHTML = '';
+  if (!MILL) return;
+  const { R, G } = MILL, ext = G.side === 'ext', mode = $('mgm').value, hd = $('mgh').value, lam = hd === '0' ? 0 : +$('mgl').value || 0, gam = +$('mgg').value || 0, alp = +$('mga').value || 0;
+  const pr = R.rows.reduce((a, q) => Math.abs(q.r0 - G.r2) < Math.abs(a.r0 - G.r2) ? q : a, R.rows[0]);
+  let K;
+  try { K = TS.millGrind({ rows: R.rows, R0: R.rho, lam, gam, alp, relief: mode, flute: hd === 'L' ? 'L' : 'R', rPitch: pr.rho }); } catch (e) { $('mgw').textContent = e.message; return; }
+  GRIND = K;
+  const sL = G.asym ? `Z− 边（${G.betaL}° 侧）` : 'Z− 边', sR = G.asym ? `Z+ 边（${G.betaR}° 侧）` : 'Z+ 边', a = K.ang;
+  const am = (t, v) => v == null || t == null ? '—' : `${v.toFixed(2)}°（${v - t >= 0 ? '+' : '−'}${Math.abs((v - t) * 60).toFixed(0)}′）`;
+  const zt = Math.max(1, +$('mz').value || 1), tb = G.asym ? (TB(G.betaL) + TB(G.betaR)) / 2 : TB(G.beta), dD2 = K.dW != null ? K.dW / tb : null;
+  const rows = [
+    ['刀具外径 2R₀ / 前刀面偏距 e = R₀·sinγ / 铲背下降率 c = R₀·tanα', `${f3(2 * R.rho)} mm / ${f4(K.e)} mm / ${f4(K.c)} mm 每弧度（${zt} 刃时铲背凸轮升程 K = 2πc / z = π·d·tanα / z = ${f3(K.c * 2 * Math.PI / zt)} mm）`],
+    ['目标刃形牙侧角（上表回转轮廓，牙高 20%～80% 段拟合）', `${sL} ${a.tL != null ? a.tL.toFixed(2) + '°' : '—'}，${sR} ${a.tR != null ? a.tR.toFixed(2) + '°' : '—'}`],
+    ['<b>补偿：应磨的刃形</b>（磨削基准相位的轴向截面，砂轮为其反形）', `${sL} ${am(a.tL, a.gL)}，${sR} ${am(a.tR, a.gR)}；相对目标最大径向修形 ${(K.dG * 1000).toFixed(1)} µm`],
+    ['不补偿（砂轮按目标刃形修整）时刃口扫出的牙侧角', `${sL} ${am(a.tL, a.uL)}，${sR} ${am(a.tR, a.uR)}` + (a.tL != null && a.tR != null && a.uL != null && a.uR != null ? `；牙型角 ${(a.tL + a.tR).toFixed(2)}° → ${(a.uL + a.uR).toFixed(2)}°` : '')],
+    ['不补偿时牙侧轴向偏差（最大）', `${sL} ${(K.dzL * 1000).toFixed(1)} µm，${sR} ${(K.dzR * 1000).toFixed(1)} µm`],
+    ['不补偿时对螺纹中径的影响', K.dW == null ? '—' : `刀具在螺纹中径处的刃宽${K.dW >= 0 ? '增大' : '减小'} ${Math.abs(K.dW * 1000).toFixed(1)} µm → ${ext ? '外' : '内'}螺纹中径约${(K.dW >= 0) === ext ? '减小' : '增大'} ${Math.abs(dD2 * 1000).toFixed(0)} µm` + (G.tol ? `（中径公差的 ${(Math.abs(dD2) / G.tol * 100).toFixed(0)}%）` : '') + '；牙侧角误差另外还会占用中径公差（牙侧角补偿量）']
+  ];
+  $('mgout').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  const sel = K.L.map((p, i) => i).filter(i => i % 6 === 0 || i === K.L.length - 1);
+  $('mgprof').innerHTML = `<tr><th>目标刃形半径 ρ（mm）</th><th>${sL} z（mm）</th><th>应磨半径 / 修形量（µm）</th><th>${sR} z（mm）</th><th>应磨半径 / 修形量（µm）</th><th>不补偿径向偏差 Z− / Z+（µm）</th></tr>` +
+    sel.map(i => { const l = K.L[i], r = K.R[i]; return `<tr><td class="n">${f3(l.rt)}</td><td class="n">${f4(l.z)}</td><td class="n">${f4(l.G)} / ${((l.G - l.rt) * 1000).toFixed(1)}</td><td class="n">${f4(r.z)}</td><td class="n">${f4(r.G)} / ${((r.G - r.rt) * 1000).toFixed(1)}</td><td class="n">${((l.re - l.rt) * 1000).toFixed(1)} / ${((r.re - r.rt) * 1000).toFixed(1)}</td></tr>`; }).join('');
+  const N = [];
+  N.push(mode === 'radial' ? '径向铲背：磨削时刀具转动、砂轮随转角沿径向后退（阿基米德铲背），砂轮轴线平行刀具轴线，每个刃齿的铲背起点按牙中心一个相位。螺旋槽使刃口沿轴向逐点错开转角（每毫米 tanλ / R₀ 弧度），两侧牙侧角一增一减、牙型歪斜；正前角使刃口越往牙底越落后、铲背掉得越多，牙变深、两侧牙侧角都变小。'
+    : '沿螺旋槽方向铲背：铲背起点随螺旋槽走（同一刃齿上各点都从各自的刃口开始铲背），螺旋角不再引起误差；正前角仍使刃口越往牙底越落后，牙变深、两侧牙侧角都变小。');
+  N.push('模型：刃口上半径 ρ、高度 z 的点比外径刃口滞后转角 φ = s·(z − z牙中心)·tanλ / R₀（只在径向铲背时计入）+ asin(e/ρ) − asin(e/R₀)；刃口半径 = 磨削刃形 − c·φ，所以应磨刃形 = 目标 + c·φ。约定：主轴 M03、Z+ 朝刀柄，右旋槽越靠刀柄越滞后（s = +1），左旋槽 s = −1；前角、后角按外径处定义，前刀面按平面计。螺旋槽、20° 螺旋角、10° 后角时两侧各差约 0.9°，与行业资料“20° 螺旋、60° 牙型约差 1°～2°”（Aerospace Manufacturing and Design《Essentials of thread mill design and CNC grinding》）相符。');
+  N.push('“应磨的刃形”是刀具在铲背起点相位处的轴向截面；砂轮轴线平行刀具轴线成形磨削时，砂轮廓形即其反形。砂轮倾斜到螺旋槽方向磨削时还要另做砂轮廓形计算，本页未做。数控工具磨床的螺纹铣刀程序（如 ANCA、Walter）可能已自动做这项补偿，订刀或磨刀时请确认，避免重复补偿。');
+  N.push('核对：前角滞后角与几何作图一致；不补偿时的牙侧角与另写的刃口求交程序一致；补偿刃形正算回去，刃口半径与目标相差 < 1e-9 mm。检验刀具时请让刀具旋转、测最大外形（回转轮廓）与上面的刃形表比较；有前角时在前刀面上直接量出的牙型本来就和回转轮廓不同。');
+  $('mgnote').innerHTML = N.join('<br>');
+}
+['mgl', 'mgg', 'mga'].forEach(id => $(id).oninput = () => MILL && renderGrind()); ['mgm', 'mgh'].forEach(id => $(id).onchange = () => MILL && renderGrind());
+$('mgdxf').onclick = () => {
+  if (!GRIND || !MILL) return; const n = v => (+v).toFixed(6), Q = GRIND;
+  const pts = Q.L.slice().reverse().map(p => [p.z, p.G]).concat(Q.R.map(p => [p.z, p.G]));
+  const L = ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES'];
+  for (let i = 0; i + 1 < pts.length; i++) L.push('0', 'LINE', '8', 'GRIND_PROFILE', '10', n(pts[i][0]), '20', n(pts[i][1]), '30', '0', '11', n(pts[i + 1][0]), '21', n(pts[i + 1][1]), '31', '0');
+  L.push('0', 'LINE', '8', 'AXIS', '10', n(-MILL.G.P), '20', '0', '30', '0', '11', n(MILL.G.P), '21', '0', '31', '0', '0', 'ENDSEC', '0', 'EOF');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([L.join('\r\n')], { type: 'application/dxf' }));
+  a.download = '螺纹铣刀磨削刃形_' + MILL.C.name.replace(/[\/\s×]/g, '_') + '_D' + (+$('mdt').value) + '_' + ($('mgm').value === 'radial' ? '径向铲背' : '沿槽铲背') + '.dxf'; a.click();
+};
 ['mdt', 'mt', 'mnt', 'mlth', 'mz', 'mfz', 'mvc'].forEach(id => $(id).oninput = () => cur && renderMill()); $('mdir').onchange = $('mfo').onchange = () => cur && renderMill();
 $('mcopy').onclick = () => { const t = $('mgc').textContent; if (t && navigator.clipboard) navigator.clipboard.writeText(t); };
 $('mdxf').onclick = () => {

@@ -500,6 +500,33 @@
     return { e, rho, L, p, rows, dmax, dmaxL, dmaxR, asym, wL, wR, tL: tLa, tR: tRa, res, resL, resR, resOver, resL2, resR2, resD2, dD2: asym ? 2 * (dmaxL + dmaxR) / (tLa + tRa) : 2 * dmax / tb, ratio: o.Dt / (2 * (ext ? rlim : rroot)), hw, fmax, fCons };
   }
 
+  // ---------------- 螺纹铣刀的制造补偿（铲背 + 前角 + 螺旋槽） ----------------
+  // 刃口 = 前刀面与铲背后刀面的交线；铣出的螺纹只取决于刃口旋转扫出的回转轮廓（millEnvelope 的 rows 即目标回转轮廓）。
+  // 后刀面：半径 = 磨削牙型 G(z) − c·φ（阿基米德铲背，φ 为相对铲背起点的滞后转角，c = R0·tanα，α 为外径 R0 处的径向后角）。
+  // 前刀面：外径处刃口在高度 z 的转角 φf(z) = s·(z − zc)·tanλ / R0（s = +1：右旋槽、主轴 M03，越靠刀柄 +Z 越滞后；s = −1：左旋槽），
+  //   径向前角 γ：前刀面偏离轴线 e = R0·sinγ，半径 ρ 处的刃口再滞后 δ(ρ) = asin(e/ρ) − asin(e/R0)（正前角时牙底处滞后、铲背掉得多）。
+  // relief = 'radial'：径向铲背，铲背起点按牙中心 zc 一个相位（砂轮在轴向截面按牙型摆放），刃口滞后角 = φf + δ；
+  // relief = 'helical'：沿螺旋槽铲背，铲背起点随槽走，刃口滞后角 = δ（螺旋角不再引起畸变）。
+  // 补偿：要刃口回转半径 = 目标 ρt，磨削牙型 G = ρt + c·(滞后角)；不补偿（G = 目标牙型 1:1）时刃口半径 ρe = ρt − c·(滞后角(ρe))。
+  function millGrind(o) {   // o: { rows, R0, lam, gam, alp（°）, relief, flute: 'R'|'L', rPitch（刀具上对应螺纹中径的刃形半径，可选） }
+    const D = Math.PI / 180, R0 = +o.R0, tl = Math.tan((+o.lam || 0) * D), c = R0 * Math.tan((+o.alp || 0) * D), e = R0 * Math.sin((+o.gam || 0) * D), s = o.flute === 'L' ? -1 : 1, helical = o.relief === 'helical';
+    if (!(c >= 0) || Math.abs(e) >= Math.min(...o.rows.map(q => q.rho))) throw new Error('前角太大：前刀面偏距超过了牙底处的刃形半径');
+    const zc = (o.rows[0].zL + o.rows[0].zR) / 2;
+    const lag = (z, rho) => (helical ? 0 : s * (z - zc) * tl / R0) + Math.asin(e / rho) - Math.asin(e / R0);
+    const side = key => o.rows.map(q => { const z = q[key], rt = q.rho, G = rt + c * lag(z, rt); let re = rt; for (let i = 0; i < 80; i++) re = rt - c * lag(z, re); return { z, rt, G, re }; });
+    const L = side('zL'), R = side('zR');
+    // 牙侧角（tan = |dz/dρ|），在刃形深度 20%～80% 段线性拟合；同一半径处的轴向偏差
+    const rmax = Math.max(...o.rows.map(q => q.rho)), rmin = Math.min(...o.rows.map(q => q.rho)), dep = rmax - rmin;
+    const fit = (P, k) => { const S = P.filter(p => p.rt < rmax - 0.2 * dep && p.rt > rmax - 0.8 * dep); if (S.length < 3) return null; const n = S.length, mx = S.reduce((a, p) => a + p[k], 0) / n, mz = S.reduce((a, p) => a + p.z, 0) / n;
+      const b = S.reduce((a, p) => a + (p[k] - mx) * (p.z - mz), 0) / S.reduce((a, p) => a + (p[k] - mx) ** 2, 0); return Math.atan(Math.abs(b)) / D; };
+    const zAt = (P, k, r) => { for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1]; if ((a[k] - r) * (b[k] - r) <= 0 && a[k] !== b[k]) return a.z + (b.z - a.z) * (r - a[k]) / (b[k] - a[k]); } return null; };
+    const dzMax = P => Math.max(...P.map(p => { const z = zAt(P, 're', p.rt); return z == null ? 0 : Math.abs(z - p.z); }));
+    let dW = null, rP = o.rPitch;
+    if (rP != null) { const a = zAt(L, 're', rP), b = zAt(R, 're', rP), a0 = zAt(L, 'rt', rP), b0 = zAt(R, 'rt', rP); if (a != null && b != null && a0 != null && b0 != null) dW = (b - a) - (b0 - a0); }
+    return { L, R, c, e, zc, ang: { tL: fit(L, 'rt'), tR: fit(R, 'rt'), gL: fit(L, 'G'), gR: fit(R, 'G'), uL: fit(L, 're'), uR: fit(R, 're') }, dzL: dzMax(L), dzR: dzMax(R), dW,
+      dG: Math.max(...L.concat(R).map(p => Math.abs(p.G - p.rt))) };
+  }
+
   // ---------------- 丝锥 ----------------
   // 公差单位 t = 螺母中径 5 级公差 TD2(5)（ISO 965-1 表值；表中空缺时按 ISO 965-1 公式 1.06 × Td2(6) 并按 R40 圆整，GB/T 28253 表 8 的 M1×0.2 等即按此取 t = 50）
   function tapT(d, P) {
@@ -832,5 +859,5 @@
     if (TD1 == null) throw new Error('螺距 ' + P + ' mm 没有规定 6 级小径公差，请选 3G5 或 4H5');
     return Object.assign(out, { cls, EI, TD2, TD1, Dmin: r3_(d + EI / 1000), D2min: r3_(d2 + EI / 1000), D2max: r3_(d2 + (EI + TD2) / 1000), D1min: D1, D1max: r3_(D1 + TD1 / 1000) });
   }
-  window.TS = { tapJP, tapJPType, tapD, tapNPT, tapNPS, NPSTAP, GB968, gb968Row, tapHtol, tapPipe, tapT, tapAngle, tapPitch, TAPUSE, FLEAD, tapISO, tapH, tapDrill, CHAMF, TAPK, millEnvelope, mj, unj, whit, acme, acmeC, mini, MINI, trap, buttress, bone, BONE, BT_SER, trPref, TR_SER, TR_P, TRT, MJ_LIST, WHIT, ACMES, he4, pipeG, pipeR, pipeNPT, P55, R7, NPT, NPSC, NPSF, tolG, metric, unified, seriesOf, COARSE, FINE, UNLIST, rngOf, tolM, devM, TLE, RNG, r4, r3, roundR40 };
+  window.TS = { millGrind, tapJP, tapJPType, tapD, tapNPT, tapNPS, NPSTAP, GB968, gb968Row, tapHtol, tapPipe, tapT, tapAngle, tapPitch, TAPUSE, FLEAD, tapISO, tapH, tapDrill, CHAMF, TAPK, millEnvelope, mj, unj, whit, acme, acmeC, mini, MINI, trap, buttress, bone, BONE, BT_SER, trPref, TR_SER, TR_P, TRT, MJ_LIST, WHIT, ACMES, he4, pipeG, pipeR, pipeNPT, P55, R7, NPT, NPSC, NPSF, tolG, metric, unified, seriesOf, COARSE, FINE, UNLIST, rngOf, tolM, devM, TLE, RNG, r4, r3, roundR40 };
 })();
