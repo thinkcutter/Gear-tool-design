@@ -380,6 +380,18 @@
     }
     return out;
   }
+  // ---------------- BSW 丝锥中径（YAMAWA 欧洲样本 YEU21 第 10 章“Tap Thread Limits”惠氏螺纹表；按 TAS P 级） ----------------
+  // [规格, 牙/in, 等级, 上偏差 µm, 下偏差 µm, 样本基本中径 mm]
+  const TAP_W = [['1/8', 40, 'P1', 25, 10, 2.768], ['5/32', 32, 'P2', 40, 20, 3.460], ['3/16', 24, 'P2', 40, 20, 4.085], ['7/32', 24, 'P2', 40, 20, 4.879], ['1/4', 20, 'P2', 40, 20, 5.537],
+    ['5/16', 18, 'P2', 40, 20, 7.034], ['3/8', 16, 'P2', 40, 20, 8.509], ['7/16', 14, 'P3', 60, 40, 9.950], ['1/2', 12, 'P3', 60, 40, 11.345], ['9/16', 12, 'P3', 60, 40, 12.933],
+    ['5/8', 11, 'P3', 60, 40, 14.396], ['3/4', 10, 'P3', 60, 40, 17.424], ['7/8', 9, 'P3', 60, 40, 20.418], ['1', 8, 'P3', 60, 20, 23.367], ['1 1/8', 7, 'P4', 80, 40, 26.252],
+    ['1 1/4', 7, 'P4', 80, 40, 29.427], ['1 1/2', 6, 'P4', 80, 40, 35.389], ['1 3/4', 5, 'P4', 80, 40, 41.197], ['2', 4.5, 'P4', 80, 40, 47.186]];
+  function tapW(o) {   // o: { size }
+    const T = TAP_W.find(q => q[0] === o.size); if (!T) throw new Error('YAMAWA 惠氏丝锥表没有 ' + o.size + ' BSW（表中从 1/8 到 2 in，不含 1/16、3/32、11/16 和 2 in 以上）');
+    const S = WHIT.BSW.find(q => q.nm === o.size), p = 1 / S.n, D2 = r4(S.D - r4(0.640327 * p)) * 25.4, [nm, n, cls, Es, Em, D2y] = T;
+    const type = Es - Em === 15 ? 'A' : Es - Em === 40 ? 'C' : 'B';
+    return { std: 'TAP-W', size: nm, n, cls, Es, Em, type, D2, D2y, d2min: D2 + Em / 1000, d2max: D2 + Es / 1000 };
+  }
   // ---------------- 钢制电线管螺纹 Pg（DIN 40430，80°，2003 年撤销，仍用于电缆接头） ----------------
   // [规格, 大径 d, 每英寸牙数 z, 牙高 H1, 圆弧 r, 外螺纹公差, 内螺纹公差]（mm）。DIN 40430 极限尺寸表：Emuge 手册 15.7 节摘录（Pg 7 行）、Heyco 全表（10 个规格），两者一致
   const PG_T = [['7', 12.5, 20, 0.61, 0.14, 0.2, 0.15], ['9', 15.2, 18, 0.67, 0.15, 0.2, 0.15], ['11', 18.6, 18, 0.67, 0.15, 0.2, 0.15], ['13.5', 20.4, 18, 0.67, 0.15, 0.2, 0.15],
@@ -880,5 +892,5 @@
     if (TD1 == null) throw new Error('螺距 ' + P + ' mm 没有规定 6 级小径公差，请选 3G5 或 4H5');
     return Object.assign(out, { cls, EI, TD2, TD1, Dmin: r3_(d + EI / 1000), D2min: r3_(d2 + EI / 1000), D2max: r3_(d2 + (EI + TD2) / 1000), D1min: D1, D1max: r3_(D1 + TD1 / 1000) });
   }
-  window.TS = { pg, PG_T, millGrind, tapJP, tapJPType, tapD, tapNPT, tapNPS, NPSTAP, GB968, gb968Row, tapHtol, tapPipe, tapT, tapAngle, tapPitch, TAPUSE, FLEAD, tapISO, tapH, tapDrill, CHAMF, TAPK, millEnvelope, mj, unj, whit, acme, acmeC, mini, MINI, trap, buttress, bone, BONE, BT_SER, trPref, TR_SER, TR_P, TRT, MJ_LIST, WHIT, ACMES, he4, pipeG, pipeR, pipeNPT, P55, R7, NPT, NPSC, NPSF, tolG, metric, unified, seriesOf, COARSE, FINE, UNLIST, rngOf, tolM, devM, TLE, RNG, r4, r3, roundR40 };
+  window.TS = { tapW, TAP_W, pg, PG_T, millGrind, tapJP, tapJPType, tapD, tapNPT, tapNPS, NPSTAP, GB968, gb968Row, tapHtol, tapPipe, tapT, tapAngle, tapPitch, TAPUSE, FLEAD, tapISO, tapH, tapDrill, CHAMF, TAPK, millEnvelope, mj, unj, whit, acme, acmeC, mini, MINI, trap, buttress, bone, BONE, BT_SER, trPref, TR_SER, TR_P, TRT, MJ_LIST, WHIT, ACMES, he4, pipeG, pipeR, pipeNPT, P55, R7, NPT, NPSC, NPSF, tolG, metric, unified, seriesOf, COARSE, FINE, UNLIST, rngOf, tolM, devM, TLE, RNG, r4, r3, roundR40 };
 })();
