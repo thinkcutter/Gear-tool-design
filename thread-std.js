@@ -354,14 +354,19 @@
   const BSF = '3/16:32 7/32:28 1/4:26 9/32:26 5/16:22 3/8:20 7/16:18 1/2:16 9/16:16 5/8:14 11/16:14 3/4:12 7/8:11 1:10 1 1/8:9 1 1/4:9 1 3/8:8 1 1/2:8 1 5/8:8 1 3/4:7 2:7 2 1/4:6 2 1/2:6 2 3/4:6 3:5 3 1/4:5 3 1/2:4.5 3 3/4:4.5 4:4.5 4 1/4:4';
   const pl = str => { const E = []; for (const t of str.split(' ')) { if (E.length && !E[E.length - 1].includes(':')) E[E.length - 1] += ' ' + t; else E.push(t); }
     return E.map(t => { const [nm, n] = t.split(':'); return { nm, n: +n, D: nm.split(' ').reduce((v, q) => v + (q.includes('/') ? q.split('/')[0] / q.split('/')[1] : +q), 0) }; }); };
-  const WHIT = { BSW: pl(BSW), BSF: pl(BSF) };
+  // BS 84:1956 表 1 的 BSW 从 1/8 开始。旧惠氏系列还有 5/32-32、7/32-24（32、24 在第 8 条“非标准螺纹”推荐牙数里，按选用螺纹的方法定公差，ns = 1），
+  // 以及 1/16-60、3/32-48（BS 84 没有 60、48 牙/in，ns = 2，公差只能按附录 B 公式外推）
+  const BSW_X = [['1/16', 60, 2], ['3/32', 48, 2], ['5/32', 32, 1], ['7/32', 24, 1]].map(([nm, n, ns]) => Object.assign(pl(nm + ':' + n)[0], { ns }));
+  const WHIT = { BSW: pl(BSW).concat(BSW_X).sort((a, b) => a.D - b.D), BSF: pl(BSF) };
   function whit(o) {   // o: { ser: 'BSW'|'BSF', size, side, cls: 'close'|'medium'|'free'（外） / 'medium'|'normal'（内）, LE }
     const S = (WHIT[o.ser] || []).find(q => q.nm === o.size); if (!S) throw new Error('BS 84 中没有这个规格');
     const D = S.D, p = 1 / S.n, h = r4(0.640327 * p), D2 = D - h, D1 = D - 2 * h, ext = o.side !== 'int', sp = Math.sqrt(p);
-    const LE = o.LE > 0 ? +o.LE : D;
+    const LE = o.LE > 0 ? +o.LE : S.ns ? 10 * p : D;   // 选用 / 非标准螺纹的公差按旋合长度 10p（BS 84 第 8 条）
     // BS 84 附录 B：中等级中径公差 = 0.002∛D + 0.003√Le + 0.005√p（in），表中 Le 取公称直径
     const Tm = 0.002 * Math.cbrt(D) + 0.003 * Math.sqrt(LE) + 0.005 * sp;
-    const out = { std: o.ser, size: S.nm, D, n: S.n, P: p, H: 0.960491 * p, h, r: 0.137329 * p, D2, D1, side: ext ? 'ext' : 'int', LE, Tm, W: [] };
+    const out = { std: o.ser, size: S.nm, D, n: S.n, P: p, H: 0.960491 * p, h, r: 0.137329 * p, D2, D1, side: ext ? 'ext' : 'int', LE, Tm, ns: S.ns || 0, W: [] };
+    if (S.ns === 1) out.W.push(S.nm + '-' + S.n + ' 不在 BS 84:1956 的 BSW 表里（表 1 从 1/8 开始），属于旧惠氏系列；' + S.n + ' 牙/in 在第 8 条“非标准螺纹”推荐牙数中，按选用螺纹的方法计算：附录 B 公式、旋合长度 10p、1/4 in 以下的允许量取 1/4 in 的值。BS 84 表 15～20 按直径区段和牙数组列出圆整值，与按实际直径计算的结果可能差 0.0001～0.0002 in。');
+    if (S.ns === 2) out.W.push(S.nm + '-' + S.n + ' 不在 BS 84 里（第 8 条推荐牙数最细为 40 牙/in），只有旧惠氏系列和刀具样本还在列。基本尺寸按惠氏牙型计算；公差是按 BS 84 附录 B 公式外推的，标准没有给出，仅供参考。');
     if (ext) {
       const cl = ['close', 'medium', 'free'].includes(o.cls) ? o.cls : 'medium', k = { close: 2 / 3, medium: 1, free: 1.5 }[cl];
       const t2 = r4(k * Tm), td = r4(t2 + r4(0.01 * sp)), t1 = r4(t2 + r4((cl === 'close' ? 0.013 : 0.02) * sp));
@@ -371,6 +376,20 @@
       const cl = o.cls === 'normal' ? 'normal' : 'medium', t2 = r4((cl === 'normal' ? 1.5 : 1) * Tm), t1 = r4(0.2 * p + (S.n >= 26 ? 0.004 : S.n >= 22 ? 0.005 : 0.007));
       Object.assign(out, { cls: cl, TD2: t2, TD1: t1, Dmin: D, D2min: r4(D2), D2max: r4(D2 + t2), D1min: r4(D1), D1max: r4(D1 + t1) });
     }
+    return out;
+  }
+  // ---------------- 钢制电线管螺纹 Pg（DIN 40430，80°，2003 年撤销，仍用于电缆接头） ----------------
+  // [规格, 大径 d, 每英寸牙数 z, 牙高 H1, 圆弧 r, 外螺纹公差, 内螺纹公差]（mm）。DIN 40430 极限尺寸表：Emuge 手册 15.7 节摘录（Pg 7 行）、Heyco 全表（10 个规格），两者一致
+  const PG_T = [['7', 12.5, 20, 0.61, 0.14, 0.2, 0.15], ['9', 15.2, 18, 0.67, 0.15, 0.2, 0.15], ['11', 18.6, 18, 0.67, 0.15, 0.2, 0.15], ['13.5', 20.4, 18, 0.67, 0.15, 0.2, 0.15],
+    ['16', 22.5, 18, 0.67, 0.15, 0.2, 0.15], ['21', 28.3, 16, 0.76, 0.17, 0.3, 0.25], ['29', 37.0, 16, 0.76, 0.17, 0.3, 0.25], ['36', 47.0, 16, 0.76, 0.17, 0.3, 0.25],
+    ['42', 54.0, 16, 0.76, 0.17, 0.3, 0.25], ['48', 59.3, 16, 0.76, 0.17, 0.3, 0.25]];
+  function pg(o) {   // o: { size, side }
+    const T = PG_T.find(q => q[0] === String(o.size).replace(',', '.')); if (!T) throw new Error('DIN 40430 中没有这个规格');
+    const [nm, d, z, H1, r, te, ti] = T, P = 25.4 / z, ext = o.side !== 'int', c = v => Math.round(v * 100) / 100;
+    const d2 = c(d - H1), d1 = c(d - 2 * H1);   // 表中 d2 = d − H1、d1 = d − 2H1（H1 圆整到 0.01）
+    const out = { std: 'PG', size: nm, d, z, n: z, P, H: 0.595875 * P, H1, r, d2, d1, side: ext ? 'ext' : 'int', W: [] };
+    if (ext) Object.assign(out, { T: te, dmax: d, dmin: c(d - te), d2max: d2, d2min: c(d2 - te), d1max: d1, d1min: c(d1 - te) });
+    else Object.assign(out, { T: ti, Dmin: d, Dmax: c(d + ti), D2min: d2, D2max: c(d2 + ti), D1min: d1, D1max: c(d1 + ti) });
     return out;
   }
   // ---------------- 梯形 Acme（ASME B1.5）、短牙 Acme（ASME B1.8） ----------------
@@ -859,5 +878,5 @@
     if (TD1 == null) throw new Error('螺距 ' + P + ' mm 没有规定 6 级小径公差，请选 3G5 或 4H5');
     return Object.assign(out, { cls, EI, TD2, TD1, Dmin: r3_(d + EI / 1000), D2min: r3_(d2 + EI / 1000), D2max: r3_(d2 + (EI + TD2) / 1000), D1min: D1, D1max: r3_(D1 + TD1 / 1000) });
   }
-  window.TS = { millGrind, tapJP, tapJPType, tapD, tapNPT, tapNPS, NPSTAP, GB968, gb968Row, tapHtol, tapPipe, tapT, tapAngle, tapPitch, TAPUSE, FLEAD, tapISO, tapH, tapDrill, CHAMF, TAPK, millEnvelope, mj, unj, whit, acme, acmeC, mini, MINI, trap, buttress, bone, BONE, BT_SER, trPref, TR_SER, TR_P, TRT, MJ_LIST, WHIT, ACMES, he4, pipeG, pipeR, pipeNPT, P55, R7, NPT, NPSC, NPSF, tolG, metric, unified, seriesOf, COARSE, FINE, UNLIST, rngOf, tolM, devM, TLE, RNG, r4, r3, roundR40 };
+  window.TS = { pg, PG_T, millGrind, tapJP, tapJPType, tapD, tapNPT, tapNPS, NPSTAP, GB968, gb968Row, tapHtol, tapPipe, tapT, tapAngle, tapPitch, TAPUSE, FLEAD, tapISO, tapH, tapDrill, CHAMF, TAPK, millEnvelope, mj, unj, whit, acme, acmeC, mini, MINI, trap, buttress, bone, BONE, BT_SER, trPref, TR_SER, TR_P, TRT, MJ_LIST, WHIT, ACMES, he4, pipeG, pipeR, pipeNPT, P55, R7, NPT, NPSC, NPSF, tolG, metric, unified, seriesOf, COARSE, FINE, UNLIST, rngOf, tolM, devM, TLE, RNG, r4, r3, roundR40 };
 })();
