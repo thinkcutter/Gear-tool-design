@@ -356,16 +356,18 @@
     return E.map(t => { const [nm, n] = t.split(':'); return { nm, n: +n, D: nm.split(' ').reduce((v, q) => v + (q.includes('/') ? q.split('/')[0] / q.split('/')[1] : +q), 0) }; }); };
   // BS 84:1956 表 1 的 BSW 从 1/8 开始。旧惠氏系列还有 5/32-32、7/32-24（32、24 在第 8 条“非标准螺纹”推荐牙数里，按选用螺纹的方法定公差，ns = 1），
   // 以及 1/16-60、3/32-48（BS 84 没有 60、48 牙/in，ns = 2，公差只能按附录 B 公式外推）
-  const BSW_X = [['1/16', 60, 2], ['3/32', 48, 2], ['5/32', 32, 1], ['7/32', 24, 1]].map(([nm, n, ns]) => Object.assign(pl(nm + ':' + n)[0], { ns }));
+  // tm：BS 84:1956 表 17（选用 / 非标准螺纹，中等级内螺纹中径公差，直径 1/8～1/4 in 区段）32、28 牙一行 3.8、26、24 牙一行 4.1（×0.001 in）；
+  // 表 15 允许量同一区段 40/36、32/28、26/24 三行为 1.1、1.2、1.2（BS 84:2007 同表），本程序取 0.0012
+  const BSW_X = [['1/16', 60, 2], ['3/32', 48, 2], ['5/32', 32, 1, 0.0038], ['7/32', 24, 1, 0.0041]].map(([nm, n, ns, tm]) => Object.assign(pl(nm + ':' + n)[0], { ns, tm }));
   const WHIT = { BSW: pl(BSW).concat(BSW_X).sort((a, b) => a.D - b.D), BSF: pl(BSF) };
   function whit(o) {   // o: { ser: 'BSW'|'BSF', size, side, cls: 'close'|'medium'|'free'（外） / 'medium'|'normal'（内）, LE }
     const S = (WHIT[o.ser] || []).find(q => q.nm === o.size); if (!S) throw new Error('BS 84 中没有这个规格');
     const D = S.D, p = 1 / S.n, h = r4(0.640327 * p), D2 = D - h, D1 = D - 2 * h, ext = o.side !== 'int', sp = Math.sqrt(p);
     const LE = o.LE > 0 ? +o.LE : S.ns ? 10 * p : D;   // 选用 / 非标准螺纹的公差按旋合长度 10p（BS 84 第 8 条）
     // BS 84 附录 B：中等级中径公差 = 0.002∛D + 0.003√Le + 0.005√p（in），表中 Le 取公称直径
-    const Tm = 0.002 * Math.cbrt(D) + 0.003 * Math.sqrt(LE) + 0.005 * sp;
+    const Tm = S.tm && !(o.LE > 0) ? S.tm : 0.002 * Math.cbrt(D) + 0.003 * Math.sqrt(LE) + 0.005 * sp;   // 非标准螺纹按表 17 的区段值
     const out = { std: o.ser, size: S.nm, D, n: S.n, P: p, H: 0.960491 * p, h, r: 0.137329 * p, D2, D1, side: ext ? 'ext' : 'int', LE, Tm, ns: S.ns || 0, W: [] };
-    if (S.ns === 1) out.W.push(S.nm + '-' + S.n + ' 不在 BS 84:1956 的 BSW 表里（表 1 从 1/8 开始），属于旧惠氏系列；' + S.n + ' 牙/in 在第 8 条“非标准螺纹”推荐牙数中，按选用螺纹的方法计算：附录 B 公式、旋合长度 10p、1/4 in 以下的允许量取 1/4 in 的值。BS 84 表 15～20 按直径区段和牙数组列出圆整值，与按实际直径计算的结果可能差 0.0001～0.0002 in。');
+    if (S.ns === 1) out.W.push(S.nm + '-' + S.n + ' 不在 BS 84:1956 的 BSW 表里（表 1 从 1/8 开始），属于旧惠氏系列；' + S.n + ' 牙/in 在第 8 条“非标准螺纹”推荐牙数中，按选用螺纹的方法：中等级中径公差取 BS 84 表 17（直径 1/8～1/4 in 区段，' + S.n + ' 牙所在行）' + S.tm.toFixed(4) + ' in，允许量取表 15 的 0.0012 in；精密级 / 松级 / 普通级按 2/3、1.5 倍，大径、小径公差按附录 B 公式由中径公差推出（表 16、18～20 的圆整值本程序未能逐项核对，可能差 0.0001 in）。填了旋合长度时改按附录 B 公式计算。');
     if (S.ns === 2) out.W.push(S.nm + '-' + S.n + ' 不在 BS 84 里（第 8 条推荐牙数最细为 40 牙/in），只有旧惠氏系列和刀具样本还在列。基本尺寸按惠氏牙型计算；公差是按 BS 84 附录 B 公式外推的，标准没有给出，仅供参考。');
     if (ext) {
       const cl = ['close', 'medium', 'free'].includes(o.cls) ? o.cls : 'medium', k = { close: 2 / 3, medium: 1, free: 1.5 }[cl];
