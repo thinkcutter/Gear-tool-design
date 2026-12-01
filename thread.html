@@ -180,7 +180,9 @@ header{position:relative}
       <label>刀具切削直径 Dc（mm）</label><input id="mdt" type="number" step="any" value="0">
       <div class="hint" id="mdth"></div>
       <label>刃形对应的中径位置 <b id="vmt"></b></label><input id="mt" type="range" min="0" max="100" step="5" value="50">
-      <div class="hint">0% = 中径最大实体（内螺纹下限 / 外螺纹上限），100% = 最小实体；外螺纹按“成形刀”页同样的牙型</div>
+      <div class="hint">0% = 中径最大实体（内螺纹下限 / 外螺纹上限），100% = 最小实体</div>
+      <div id="mtipw"><label>刀尖形状（铣出工件的牙底）</label><select id="mtip"><option value="std">标准</option><option value="flat">平台，宽度 w</option><option value="arc">圆弧，半径 R</option></select>
+      <label id="mtvl">平台宽度 w / 圆弧半径 R（mm，0 = 推荐值）</label><input id="mtv" type="number" step="any" value="0"><div class="hint" id="mtiph"></div></div>
       <label>刀具齿数（排数，单齿 = 1）</label><input id="mnt" type="number" step="1" min="1" value="1">
       <label>螺纹长度（mm）</label><input id="mlth" type="number" step="any" value="20">
       <div id="mfow" hidden><label>不对称牙型的方向</label><select id="mfo"><option value="dn">小角度牙侧（3° / 5°）朝 Z−（朝工件里面）</option><option value="up">小角度牙侧（3° / 5°）朝 Z+（朝端面 / 孔口）</option></select>
@@ -474,6 +476,7 @@ header{position:relative}
   <h2>版本记录</h2>
   <div class="meta">本页依据 GB/T 192、193、196、197、14791，GB/T 5796、13576、7306、7307，ISO 68-1、965-1、228-1、5835 和 ASTM F543 整理，标准原文不一致时以标准为准。</div>
   <ul>
+    <li><b>2026-12-01 螺纹铣刀页：刀尖可选平台或圆弧（普通螺纹 M、统一螺纹 UN）</b>：外螺纹默认仍是圆弧 0.1443P，可改成平台宽度 w；内螺纹默认平台 P/8，可改成圆弧 R。程序按中径公差带的上下限算出工件牙底直径，并检查上下限：M 外螺纹平台 0.1443P～P/4、圆弧 0.125P～0.1443P（d3min、平底 d1max、圆弧底 d3max）；内螺纹按“牙底不进到基本牙型”（H 级平台 ≤ P/8、圆弧 ≤ 0.0722P，G 级可放宽）。另给出刀具齿根（对应工件牙顶）需要的最小齿高。同时修正：外螺纹 M、UN 的刃形和 G 代码原来按基本中径计算（6g 等带基本偏差的公差带会切大），现在按所选中径位置在公差带内取值。</li>
     <li><b>2026-12-01 丝锥页加入惠氏 BSW 丝锥</b>：按 YAMAWA 欧洲样本“Tap Thread Limits”的 BSW 表（1/8～2 in，P1～P4 级，每个规格一个推荐等级）给出丝锥中径，并显示它落在内螺纹中等级、普通级中径公差带的哪一段；19 个规格逐行核对。BSF、1/16、3/32、11/16 没有数据，会提示。</li>
     <li><b>2026-12-01 加入电线管螺纹 Pg（DIN 40430，80°）</b>：Pg 7～Pg 48 共 10 个规格，内外螺纹极限尺寸、牙型图，成形刀、内螺纹车刀、螺纹铣刀都可用。牙型：H = 0.595875P，H₁ = 0.8H = 0.4767P，牙顶牙底圆弧 r = 0.107P；大径、中径、小径公差相同（外螺纹 0.2 / 0.3 mm，内螺纹 0.15 / 0.25 mm）。极限尺寸与 Heyco 发布的 DIN 40430 全表逐项核对（120 项一致），并与 Emuge 技术手册 15.7 节 DIN 40430 摘录核对（9 个规格整行、Pg 9 的螺距和牙高，111 项一致）。丝锥页暂不支持 Pg。</li>
     <li><b>2026-12-01 惠氏 BSW 加入 1/16-60、3/32-48、5/32-32、7/32-24</b>：这 4 个是旧惠氏系列，不在 BS 84:1956 的 BSW 表里（表 1 从 1/8 开始）。5/32-32、7/32-24 的牙数在 BS 84 第 8 条“非标准螺纹”推荐牙数中，按选用螺纹的方法计算（中等级中径公差取表 17 的区段值 0.0038 / 0.0041 in，允许量取表 15 的 0.0012 in）；1/16-60、3/32-48 的牙数 BS 84 没有，公差按公式外推，页面会提示仅供参考。</li>
@@ -2095,6 +2098,27 @@ $('fdxf').onclick = () => {
 
 // ---------- 螺纹铣刀：三维包络修正刃形、插补、G 代码 ----------
 let MILL = null;
+// 普通螺纹 M、统一螺纹 UN：刀尖（= 工件牙底）做平台或圆弧，按基本牙型检查上下限（mm）
+//   c = 牙底最低点离锐角顶点的径向距离：平台 c = w / (2 tan30°) = 0.866w，圆弧 c = R；牙底拐点（平台两端 / 圆弧切点）离顶点 cd：平台 cd = c，圆弧 cd = 1.5R
+//   外螺纹：基本牙型牙底在顶点上方 H/4（平台 P/4）→ cd ≤ H/4（= ISO 965-1 / ASME B1.13M 的 d1max 平底、d3max 圆弧底），M 还有 d3min → c ≥ P/8
+//   内螺纹：基本牙型牙底在顶点下方 H/8（平台 P/8），中径下限高出基本中径 s 时可放宽 → cd ≤ H/8 + s（与“成形刀”页内螺纹车刀相同）
+function millTip(C, side, pct) {
+  const st = C.S.std, met = st === 'M', u = met ? 1 : IN, P = (met ? C.S.P : C.P) * u, H = 0.8660254 * P, ext = side === 'ext';
+  const lo = (ext ? C.d2min : C.D2min) * u, hi = (ext ? C.d2max : C.D2max) * u, d2t = ext ? hi - (hi - lo) * pct / 100 : lo + (hi - lo) * pct / 100;
+  const D2b = (met ? (C.d2 != null ? C.d2 : C.S.d - 0.649519 * C.S.P) : C.D - 0.649519 * C.P) * u;
+  let kind = $('mtip').value, v = +$('mtv').value || 0;
+  if (kind === 'std') kind = ext ? 'arc' : 'flat';
+  const cdMax = ext ? H / 4 : H / 8 + Math.max(0, (lo - D2b) / 2), cMin = ext && met ? 0.125 * P : 0;
+  const r6 = x => Math.round(x * 1e6) / 1e6, lim = kind === 'flat' ? { max: r6(cdMax * 2 * TB(30)), min: r6(cMin * 2 * TB(30)) } : { max: r6(cdMax / 1.5), min: ext && met ? r6(0.125 * P) : 0 };
+  const rec = kind === 'flat' ? (ext ? Math.round(((lim.min || 0.1443 * P) + lim.max) / 2 * 200) / 200 : P / 8) : lim.max;
+  const val = v > 0 ? v : $('mtip').value === 'std' ? (ext ? 0.1443376 * P : P / 8) : rec;   // 0 = 推荐值：标准牙型；外螺纹平台取上下限中间（圆整到 0.005），内螺纹平台 P/8，圆弧取允许的最大值
+  const c = kind === 'flat' ? val / (2 * TB(30)) : val, cd = kind === 'flat' ? c : 1.5 * val, W = [];
+  if (cd > cdMax + 1e-6) W.push(ext ? `刀尖${kind === 'flat' ? '平台 ' + f3(val) + ' mm 宽于 P/4 = ' + f3(P / 4) : '圆弧 R' + f3(val) + ' 大于 0.1443P = ' + f3(0.1443376 * P)} mm：中径在上限时牙底高出标准允许的最大小径${met ? '（ISO 965-1 / ASME B1.13M 的 d1max 平底、d3max 圆弧底）' : '（基本牙型）'}，可能与内螺纹牙顶干涉`
+    : `刀尖${kind === 'flat' ? '平台 ' + f3(val) + ' mm 宽于允许的 ' + f3(lim.max) : '圆弧 R' + f3(val) + ' 大于允许的 R' + f3(lim.max)} mm：中径在下限时牙底进到基本牙型里面（ISO 965-1 / ASME B1.1 不允许）`);
+  if (ext && met && c < cMin - 1e-6) W.push(`刀尖${kind === 'flat' ? '平台 ' + f3(val) + ' mm 窄于 0.1443P = ' + f3(0.1443376 * P) : '圆弧 R' + f3(val) + ' 小于 0.125P = ' + f3(0.125 * P)} mm：中径在下限时牙底低于小径最小值 d3min = ${f3(C.d3min)} mm（DIN ISO 965-1:2017 国家注 N4、ASME B1.13M），削弱螺栓`);
+  const root = d => ext ? d - H + 2 * c : d + H - 2 * c;
+  return { kind, val, c, rec, lim, W, d2t, H, P, Rr: kind === 'arc' ? val : 0, rroot: root(d2t) / 2, rootLo: root(lo), rootHi: root(hi), tol: hi - lo, lo, hi };
+}
 function millGroove(C, pct) {
   // 返回 mm 单位的槽形：{ side, P, beta, r2, rroot, Rr, rlim, note, tol（中径公差 mm）, D（公称直径） }；
   // 不对称牙型（锯齿形 B、骨钉 HA / HB）另给 betaL / betaR、RrL / RrR：槽的 Z− 边（左）与 Z+ 边（右）的牙侧角和牙底圆弧
@@ -2119,11 +2143,18 @@ function millGroove(C, pct) {
   if (side === 'int') {
     const F = intForm(C), P = F.P, H = F.H, b = F.b, tb = TB(b), sb = Math.sin(b * Math.PI / 180), D2t = F.D2min + (F.D2max - F.D2min) * pct / 100;
     let rroot, Rr = 0, note;
+    if (F.mode === 'iso' && (st === 'M' || st === 'UN')) { const T = millTip(C, side, pct); return { side, P, beta: b, r2: D2t / 2, rroot: T.rroot, Rr: T.Rr, rlim: F.D1min / 2, tol: F.D2max - F.D2min, Dnom: 2 * T.rroot, tip: T,
+      note: T.kind === 'flat' ? `刀尖平台宽 ${f3(T.val)} mm（标准牙型 P/8 = ${f3(P / 8)}）` : `刀尖圆弧 R${f3(T.val)} mm，与两侧牙侧相切` }; }
     if (F.mode === 'iso') { rroot = (D2t + 0.75 * H) / 2; note = '槽底按基本牙型平顶 P/8'; }
     else if (F.mode === 'arc') { Rr = F.r; rroot = (D2t + H - 2 * (F.r / sb - F.r)) / 2; note = '槽底按标准圆弧 r = ' + f3(F.r) + ' mm'; }
     else if (F.mode === 'trunc') { const f = (F.fR[0] + F.fR[1]) / 2; rroot = (D2t + H - 2 * f) / 2; note = '槽底削平量取中值 ' + f3(f) + ' mm'; }
     else { rroot = F.Dcut / 2; note = '槽底为平底，直径 ' + f3(F.Dcut) + ' mm（' + F.note + '）'; }
     return { side, P, beta: b, r2: D2t / 2, rroot, Rr, rlim: F.D1min / 2, note, tol: F.D2max - F.D2min, Dnom: 2 * rroot };
+  }
+  if (st === 'M' || st === 'UN') {   // 中径按公差带取（0% = 上限），刀尖按选项
+    const T = millTip(C, side, pct), u = st === 'M' ? 1 : IN, d = (st === 'M' ? C.S.d : C.S.d * IN);
+    return { side, P: T.P, beta: 30, r2: T.d2t / 2, rroot: T.rroot, Rr: T.Rr, rlim: (C.dmax != null ? C.dmax * u : d) / 2, tol: T.tol, Dnom: d, tip: T,
+      note: (T.kind === 'flat' ? `刀尖平台宽 ${f3(T.val)} mm` : `刀尖圆弧 R${f3(T.val)} mm（与两侧牙侧相切${Math.abs(T.val - 0.1443376 * T.P) < 1e-6 ? '，= 0.1443P 标准圆弧牙底' : ''}）`) + `；中径目标 ${f3(T.d2t)} mm（公差带 ${f3(T.lo)}～${f3(T.hi)}）` };
   }
   const X = extProfile(C), P = X.P, b = X.tp === 'm60' ? 30 : X.a1, tb = TB(b);
   const e = X.tp === 'm60' ? P / 8 : X.e, Rr = X.tp === 'm60' ? 0.1443376 * P : X.r1, dr = X.tp === 'm60' ? X.d - 1.226869 * P : X.dr;
@@ -2140,6 +2171,14 @@ function renderMill() {
   try { G = millGroove(C, pct); } catch (e) { $('mw').textContent = e.message; return; }
   const ext = G.side === 'ext', Dref = ext ? 2 * G.rlim : 2 * G.rroot;
   $('mfow').hidden = !G.asym;
+  const T = G.tip; $('mtipw').hidden = !T;
+  if (T) {
+    $('mtip').options[0].textContent = ext ? '标准：圆弧 R = 0.1443P（与两侧牙侧相切）' : '标准：平台 P/8（基本牙型）';
+    const rg = (a, b) => (a > 0 ? f3(a) + '～' : '≤ ') + f3(b);
+    $('mtiph').innerHTML = `当前：${T.kind === 'flat' ? '平台 w = ' + f3(T.val) : '圆弧 R = ' + f3(T.val)} mm；允许 ${T.kind === 'flat' ? 'w ' + rg(T.lim.min, T.lim.max) : 'R ' + rg(T.lim.min, T.lim.max)} mm` +
+      (ext ? (C.S.std === 'M' ? '（上限：中径在上限时牙底不高于标准最大小径；下限：中径在下限时不低于 d3min）' : '（上限按基本牙型；统一螺纹不规定小径最小值，UNR 要求圆弧 R ≥ 0.108P）') : '（中径在下限时牙底不进到基本牙型；牙底大径只规定最小值）');
+    W.push(...T.W);
+  }
   const sL = G.asym ? `${G.betaL}° 侧` : '左侧', sR = G.asym ? `${G.betaR}° 侧` : '右侧';
   if (!(+$('mdt').value > 0)) { const d0 = ext ? 0.7 * Dref : Math.min(0.7 * Dref, 2 * G.rlim * 0.95); $('mdt').value = +(Math.floor(d0 * 10) / 10).toFixed(1); }
   const Dt = +$('mdt').value;
@@ -2161,6 +2200,11 @@ function renderMill() {
   const z = Math.max(1, +$('mz').value || 1), fz = +$('mfz').value || 0, vc = +$('mvc').value || 0, nrpm = vc > 0 ? 1000 * vc / (Math.PI * Dt) : 0;
   const Fc = fz * z * nrpm, Fcen = Fc * R.e / G.rroot;
   const rows = [
+    ...(T ? [['刀尖（铣出工件的牙底）', (T.kind === 'flat' ? `平台 w = ${f3(T.val)} mm（${(T.val / T.P).toFixed(3)}P）` : `圆弧 R = ${f3(T.val)} mm（${(T.val / T.P).toFixed(4)}P）`) + '；' +
+        (ext ? `牙底（小径）${f3(T.rootLo)}～${f3(T.rootHi)} mm（中径在下限～上限时）` + (C.S.std === 'M' ? `；标准：最小 d3min ${f3(C.d3min)}，最大 ${T.kind === 'flat' ? '平底 d1max ' + f3(C.d1maxFlat) : '圆弧底 d3max ' + f3(C.d3max)}` : '')
+          : `牙底（大径）${f3(T.rootLo)}～${f3(T.rootHi)} mm（中径在下限～上限时），最小允许 ${f3((C.S.std === 'M' ? C.Dmin : C.S.d * IN))}`)],
+      ['刀具齿根（对应工件牙顶）', ext ? `工件牙顶是车出的外圆（大径 ≤ ${f3(2 * G.rlim)} mm），刀具齿根不参与切削：刀齿高度（刀尖到齿根）至少 ${f3(G.rlim - G.rroot)} mm，再留 0.1 mm 以上让量。齿根做圆弧还是平台不影响螺纹，按砂轮和刀齿强度取`
+        : `工件牙顶是钻出的底孔（小径 ≥ ${f3(2 * G.rlim)} mm），刀具齿根不参与切削：刀齿高度（刀尖到齿根）至少 ${f3(G.rroot - G.rlim)} mm，再留 0.1 mm 以上让量。齿根做圆弧还是平台不影响螺纹，按砂轮和刀齿强度取；要刀具同时修小径时齿根要按小径磨，本页未计算`]] : []),
     ['刀心插补半径 e', `${f3(R.e)} mm（${ext ? '槽底半径 + 刀具半径' : '槽底半径 − 刀具半径'}，刀尖正好到槽底 ${f3(2 * G.rroot)} mm）`],
     ['刀具直径 / 螺纹直径', `${f3(Dt)} / ${f3(Dref)} = ${(Dt / Dref * 100).toFixed(1)}%`],
     ['导程 / 中径处导程角', `${f3(Ph)} mm / ${phi.toFixed(2)}°`],
@@ -2271,7 +2315,7 @@ $('mgdxf').onclick = () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([L.join('\r\n')], { type: 'application/dxf' }));
   a.download = '螺纹铣刀磨削刃形_' + MILL.C.name.replace(/[\/\s×]/g, '_') + '_D' + (+$('mdt').value) + '_' + ($('mgm').value === 'radial' ? '径向铲背' : '沿槽铲背') + '.dxf'; a.click();
 };
-['mdt', 'mt', 'mnt', 'mlth', 'mz', 'mfz', 'mvc'].forEach(id => $(id).oninput = () => cur && renderMill()); $('mdir').onchange = $('mfo').onchange = () => cur && renderMill();
+['mdt', 'mt', 'mnt', 'mlth', 'mz', 'mfz', 'mvc', 'mtv'].forEach(id => $(id).oninput = () => cur && renderMill()); $('mdir').onchange = $('mfo').onchange = $('mtip').onchange = () => cur && renderMill();
 $('mcopy').onclick = () => { const t = $('mgc').textContent; if (t && navigator.clipboard) navigator.clipboard.writeText(t); };
 $('mdxf').onclick = () => {
   if (!MILL) return; const { R } = MILL, rows = R.rows, n = v => (+v).toFixed(6);
