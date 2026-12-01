@@ -52,11 +52,11 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:600}
 td .f{font-size:15px}
-.play{display:grid;grid-template-columns:1fr;gap:12px}
-@media(min-width:760px){.play{grid-template-columns:1.1fr 1fr}}
-.ctl label{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:8px}
+.play{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.play>*{min-width:0}
+@media(min-width:760px){.play{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.ctl label{display:flex;justify-content:space-between;flex-wrap:wrap;column-gap:8px;font-size:14px;color:var(--muted);margin-top:8px}.ctl label.tc-lab{flex-wrap:nowrap}.ctl label.tc-lab .tc-lt{white-space:normal}
 .ctl input[type=range]{width:100%}
-.ctl select{width:100%;font-size:15px;padding:4px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.ctl select{width:100%;max-width:100%;font-size:15px;padding:4px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px}
 .out td:last-child{font-family:"Times New Roman",serif;font-size:16px;text-align:right}
 svg text{font-family:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
 svg .math{font-family:"Times New Roman",serif;font-style:italic}
