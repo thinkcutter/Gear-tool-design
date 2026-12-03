@@ -346,6 +346,51 @@
     return out;
   }
 
+  // ---------------- 美制锯齿形螺纹 7°/45°（ANSI B1.9-1973，R2017 确认有效） ----------------
+  // 牙型（B1.9 第 4 节、表 2）：承载牙侧 7°、非承载牙侧 45°，H = 0.89064p，基本牙高 h = 0.6p，hs = hn = 0.66271p，
+  //   牙顶宽 F = 0.16316p（削平 f = 0.14532p），牙底圆弧 r 0.0357p～0.07141p（与两牙侧相切），牙底削平 s 0.0413p～0.0826p。
+  // 公差（第 6、7 节，表 3、表 4）：2 级中径公差 = 0.002∛D + 0.0173√p（Le = 10p；D 取表 3 直径段的平均值，圆整到 0.0001），
+  //   3 级 = 2/3 × 2 级（圆整前）；外螺纹大径公差、内螺纹小径公差与中径公差相同（6.2）；两级的余量 G 都等于 3 级中径公差（第 7 节，表 5）。
+  //   内螺纹：大径最小 = D + 0.12542p，中径最小 = D − h，小径最小 = D − 2h；外螺纹：大径最大 = D − G，中径最大 = D − h − G，小径最大 = D − G − 1.32542p。
+  //   外螺纹小径最小值、内螺纹大径最大值不规定（6.3），薄壁件才用：外小径最小 = 中径最小 − 0.80803p，内大径最大 = 中径最大 + 0.80803p。
+  const B19_RNG = [[0.5, 0.7], [0.7, 1.0], [1.0, 1.5], [1.5, 2.5], [2.5, 4], [4, 6], [6, 10], [10, 16], [16, 24]];
+  // 表 1 推荐组合（粗线之间的推荐牙数）：直径 → 牙数
+  const B19_PREF = [[0.5, [20, 16, 12]], [0.625, [20, 16, 12]], [0.75, [20, 16, 12]], [0.875, [16, 12, 10]], [1, [16, 12, 10]], [1.25, [16, 12, 10, 8, 6]], [1.375, [16, 12, 10, 8, 6]], [1.5, [16, 12, 10, 8, 6]],
+    [1.75, [16, 12, 10, 8, 6, 5, 4]], [2, [16, 12, 10, 8, 6, 5, 4]], [2.25, [16, 12, 10, 8, 6, 5, 4]], [2.5, [16, 12, 10, 8, 6, 5, 4]], [2.75, [16, 12, 10, 8, 6, 5, 4]], [3, [16, 12, 10, 8, 6, 5, 4]],
+    [3.5, [16, 12, 10, 8, 6, 5, 4]], [4, [16, 12, 10, 8, 6, 5, 4]], [4.5, [12, 10, 8, 6, 5, 4, 3]], [5, [12, 10, 8, 6, 5, 4, 3]], [5.5, [12, 10, 8, 6, 5, 4, 3]], [6, [12, 10, 8, 6, 5, 4, 3]],
+    [7, [10, 8, 6, 5, 4, 3, 2.5, 2]], [8, [10, 8, 6, 5, 4, 3, 2.5, 2]], [9, [10, 8, 6, 5, 4, 3, 2.5, 2]], [10, [10, 8, 6, 5, 4, 3, 2.5, 2]], [11, [10, 8, 6, 5, 4, 3, 2.5, 2, 1.5, 1.25]], [12, [10, 8, 6, 5, 4, 3, 2.5, 2, 1.5, 1.25]],
+    [14, [10, 8, 6, 5, 4, 3, 2.5, 2, 1.5, 1.25]], [16, [10, 8, 6, 5, 4, 3, 2.5, 2, 1.5, 1.25]], [18, [8, 6, 5, 4, 3, 2.5, 2, 1.5, 1.25, 1]], [20, [8, 6, 5, 4, 3, 2.5, 2, 1.5, 1.25, 1]], [22, [8, 6, 5, 4, 3, 2.5, 2, 1.5, 1.25, 1]], [24, [8, 6, 5, 4, 3, 2.5, 2, 1.5, 1.25, 1]]];
+  // 表 3（2 级）、表 4（3 级）原表值，列 = 上面 9 个直径段；null = 表中空格。原表值与公式（不先圆整）对 120 格中 118 格相同，
+  //   表 4 的 16 牙 0.7～1.0（表 0.0042，公式 0.0041）和 12 牙 0.5～0.7（表 0.0044，公式 0.0045）两格以原表为准。
+  const B19_T = { 20: [[0.0056], [0.0037]], 16: [[0.0060, 0.0062, 0.0065, 0.0068, 0.0073], [0.0040, 0.0042, 0.0043, 0.0046, 0.0049]], 12: [[0.0067, 0.0069, 0.0071, 0.0075, 0.0080, 0.0084], [0.0044, 0.0046, 0.0048, 0.0050, 0.0053, 0.0056]],
+    10: [[null, 0.0074, 0.0076, 0.0080, 0.0084, 0.0089, 0.0095, 0.0102], [null, 0.0049, 0.0051, 0.0053, 0.0056, 0.0059, 0.0063, 0.0068]], 8: [[null, null, 0.0083, 0.0086, 0.0091, 0.0095, 0.0101, 0.0108, 0.0115], [null, null, 0.0055, 0.0058, 0.0061, 0.0064, 0.0067, 0.0072, 0.0077]],
+    6: [[null, null, 0.0092, 0.0096, 0.0100, 0.0105, 0.0111, 0.0118, 0.0125], [null, null, 0.0061, 0.0064, 0.0067, 0.0070, 0.0074, 0.0078, 0.0083]], 5: [[null, null, null, 0.0103, 0.0107, 0.0112, 0.0117, 0.0124, 0.0132], [null, null, null, 0.0068, 0.0071, 0.0074, 0.0078, 0.0083, 0.0088]],
+    4: [[null, null, null, 0.0112, 0.0116, 0.0121, 0.0127, 0.0134, 0.0141], [null, null, null, 0.0074, 0.0077, 0.0080, 0.0084, 0.0089, 0.0094]], 3: [[null, null, null, null, null, 0.0134, 0.0140, 0.0147, 0.0154], [null, null, null, null, null, 0.0089, 0.0093, 0.0098, 0.0103]],
+    2.5: [[null, null, null, null, null, null, 0.0149, 0.0156, 0.0164], [null, null, null, null, null, null, 0.0100, 0.0104, 0.0109]], 2: [[null, null, null, null, null, null, 0.0162, 0.0169, 0.0177], [null, null, null, null, null, null, 0.0108, 0.0113, 0.0118]],
+    1.5: [[null, null, null, null, null, null, null, 0.0188, 0.0196], [null, null, null, null, null, null, null, 0.0126, 0.0130]], 1.25: [[null, null, null, null, null, null, null, 0.0202, 0.0209], [null, null, null, null, null, null, null, 0.0135, 0.0139]],
+    1: [[null, null, null, null, null, null, null, null, 0.0227], [null, null, null, null, null, null, null, null, 0.0152]] };
+  function b19Tol(D, tpi) {   // 返回 { T2, T3, ri, ok（表中有值）, di, pi }，in
+    const p = 1 / tpi, ri = B19_RNG.findIndex(([a, b], i) => (i === 0 ? D >= a - 1e-9 : D > a + 1e-9) && D <= b + 1e-9);
+    if (ri < 0) throw new Error('ANSI B1.9 的公差表适用于大径 0.5～24 in');
+    if (!(tpi > 0)) throw new Error('请填写牙数');
+    const Davg = (B19_RNG[ri][0] + B19_RNG[ri][1]) / 2, di = 0.002 * Math.cbrt(Davg), pi = 0.0173 * Math.sqrt(p), tb = B19_T[tpi];
+    const t2 = tb && tb[0][ri] != null ? tb[0][ri] : null, t3 = tb && tb[1][ri] != null ? tb[1][ri] : null;
+    return { ri, ok: t2 != null, di, pi, T2: t2 != null ? t2 : r4(di + pi), T3: t3 != null ? t3 : r4(2 / 3 * (di + pi)) };
+  }
+  function butt9(o) {   // o: { D (in), tpi, side, cls: '2' | '3', n }
+    const D = +o.D, tpi = +o.tpi, ext = o.side !== 'int', cls = o.cls === '3' ? '3' : '2', n = Math.max(1, Math.round(+o.n || 1)), W = [];
+    if (!(D > 0 && tpi > 0)) throw new Error('请填写大径和牙数');
+    const p = 1 / tpi, t = b19Tol(D, tpi), T = cls === '3' ? t.T3 : t.T2, G = t.T3, h = 0.6 * p, hs = 0.66271 * p;
+    if (!t.ok) W.push('ANSI B1.9 表 3、表 4 在这个直径段没有 ' + tpi + ' 牙的公差值：按 6.1 的公式计算（2 级 = 0.002∛D + 0.0173√p，D 取直径段平均值；3 级 = 2/3 × 2 级）');
+    if (!B19_PREF.some(([d, L]) => Math.abs(d - D) < 1e-6 && L.includes(tpi))) W.push('不是 ANSI B1.9 表 1 推荐的直径 / 牙数组合');
+    if (n > 1) W.push('多线锯齿形：B1.9 没有规定多线螺纹的公差，本页按单线计算');
+    const out = { std: 'BUTT', D, tpi, p, P: p, n, cls, side: ext ? 'ext' : 'int', H: 0.89064 * p, h, hs, hn: hs, F: 0.16316 * p, f: 0.14532 * p, rmax: 0.07141 * p, rmin: 0.0357 * p, smax: 0.0826 * p, smin: 0.0413 * p,
+      E: r4(D - h), T, T2: t.T2, T3: t.T3, G, di: t.di, pi: t.pi, rng: B19_RNG[t.ri], W };
+    if (ext) Object.assign(out, { dmax: r4(D - G), dmin: r4(D - G - T), d2max: r4(D - h - G), d2min: r4(D - h - G - T), d1max: r4(D - G - 1.32542 * p), d1minThin: r4(D - h - G - T - 0.80803 * p) });
+    else Object.assign(out, { Dmin: r4(D + 0.12542 * p), D2min: r4(D - h), D2max: r4(D - h + T), D1min: r4(D - 2 * h), D1max: r4(D - 2 * h + T), DmaxThin: r4(D - h + T + 0.80803 * p) });
+    return out;
+  }
+
   // ---------------- 圆螺纹 Rd（DIN 405-1:1997，一般用途） ----------------
   // 牙型（DIN 405-1；Mitsubishi MMT 刀片样本与多家刀具商尺寸表转载）：牙型角 30°，P = 25.4 / z，H = 1.866025P，牙高 h3 = H1 = 0.5P，
   //   外螺纹牙顶、牙底圆弧 R1 = 0.238507P；内螺纹牙顶（小径处）R2 = 0.255967P，牙底（大径处）R3 = 0.221047P；牙顶间隙 ac = 0.05P。
@@ -972,5 +1017,5 @@
     if (TD1 == null) throw new Error('螺距 ' + P + ' mm 没有规定 6 级小径公差，请选 3G5 或 4H5');
     return Object.assign(out, { cls, EI, TD2, TD1, Dmin: r3_(d + EI / 1000), D2min: r3_(d2 + EI / 1000), D2max: r3_(d2 + (EI + TD2) / 1000), D1min: D1, D1max: r3_(D1 + TD1 / 1000) });
   }
-  window.TS = { rd405, RD_T, sti, STI_H, STI_M, STI_U, tapW, TAP_W, pg, PG_T, millGrind, tapJP, tapJPType, tapD, tapNPT, tapNPS, NPSTAP, GB968, gb968Row, tapHtol, tapPipe, tapT, tapAngle, tapPitch, TAPUSE, FLEAD, tapISO, tapH, tapDrill, CHAMF, TAPK, millEnvelope, mj, unj, whit, acme, acmeC, mini, MINI, trap, buttress, bone, BONE, BT_SER, trPref, TR_SER, TR_P, TRT, MJ_LIST, WHIT, ACMES, he4, pipeG, pipeR, pipeNPT, P55, R7, NPT, NPSC, NPSF, NPSM, NPSL, NPSI, tolG, metric, unified, seriesOf, COARSE, FINE, UNLIST, rngOf, tolM, devM, TLE, RNG, r4, r3, roundR40 };
+  window.TS = { butt9, b19Tol, B19_RNG, B19_T, B19_PREF, rd405, RD_T, sti, STI_H, STI_M, STI_U, tapW, TAP_W, pg, PG_T, millGrind, tapJP, tapJPType, tapD, tapNPT, tapNPS, NPSTAP, GB968, gb968Row, tapHtol, tapPipe, tapT, tapAngle, tapPitch, TAPUSE, FLEAD, tapISO, tapH, tapDrill, CHAMF, TAPK, millEnvelope, mj, unj, whit, acme, acmeC, mini, MINI, trap, buttress, bone, BONE, BT_SER, trPref, TR_SER, TR_P, TRT, MJ_LIST, WHIT, ACMES, he4, pipeG, pipeR, pipeNPT, P55, R7, NPT, NPSC, NPSF, NPSM, NPSL, NPSI, tolG, metric, unified, seriesOf, COARSE, FINE, UNLIST, rngOf, tolM, devM, TLE, RNG, r4, r3, roundR40 };
 })();
