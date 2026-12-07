@@ -1,7 +1,7 @@
 // 离线缓存：首次打开后全部文件存入手机，断网也能使用；联网时自动取最新版本
 // 本站文件取时一律向服务器核对（cache: 'no-cache'，没变时服务器只回 304，很快）：GitHub Pages 给文件设了 10 分钟浏览器缓存，
 //   不核对的话，更新后 10 分钟内刷新仍会看到旧页面。
-const CACHE = 'finger-cutter-v155-enc';
+const CACHE = 'finger-cutter-v156-enc';
 const FILES = ['./', './index.html', './face-gear.html', './skiving.html', './gear-contact.html', './gear-params.html', './internal-external.html', './power-skiving.html', './power-skiving-inspection.html', './formulas.html', './worm.html', './terms.html', './thread.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('finger-cutter-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
